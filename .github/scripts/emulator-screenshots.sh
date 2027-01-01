@@ -12,7 +12,7 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 # Fungsi: tutup dialog ANR ("isn't responding") bila muncul
 dismiss_anr() {
-  for n in 1 2 3; do
+  for n in 1 2 3 4 5 6; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
     if grep -qi "responding" ui.xml 2>/dev/null; then
@@ -49,7 +49,20 @@ PY
   if [ -n "$XY" ]; then echo "Tap '$1' di $XY"; adb shell input tap $XY; return 0; fi
   echo "Teks '$1' tidak ditemukan"; return 1
 }
-shot() { dismiss_anr; adb exec-out screencap -p > "$1" || true; ls -lh "$1" || true; }
+shot() {
+  # Perkuat: tutup ANR + pastikan aplikasi di foreground sebelum tiap screenshot
+  dismiss_anr
+  F=$(adb shell dumpsys window windows | grep -i mCurrentFocus || true)
+  echo "Focus sebelum $1: $F"
+  if ! echo "$F" | grep -q com.marcellaveil.app; then
+    echo "Aplikasi tidak di foreground, relaunch"
+    adb shell monkey -p com.marcellaveil.app -c android.intent.category.LAUNCHER 1 || true
+    sleep 6
+    dismiss_anr
+  fi
+  adb exec-out screencap -p > "$1" || true; ls -lh "$1" || true
+}
+shot_splash() { dismiss_anr; adb exec-out screencap -p > "$1" || true; ls -lh "$1" || true; }
 ensure_foreground() {
   for n in 1 2 3; do
     dismiss_anr
@@ -62,10 +75,15 @@ ensure_foreground() {
 }
 dismiss_anr
 adb install -r marcellaveil.apk || adb install --abi arm64-v8a -r marcellaveil.apk || true
+adb shell am force-stop com.marcellaveil.app || true
+sleep 2
+dismiss_anr
 adb shell monkey -p com.marcellaveil.app -c android.intent.category.LAUNCHER 1 || true
-sleep 3
-shot screenshot-01-splash-booting.png
-sleep 15
+sleep 1
+shot_splash screenshot-01-splash-booting.png
+sleep 2
+shot_splash screenshot-01b-splash-booting.png
+sleep 12
 ensure_foreground
 shot screenshot-02-utama-pesan.png
 # Tab Claude
@@ -74,6 +92,10 @@ sleep 4
 shot screenshot-02b-tab-claude.png
 tap_text "Semua" || true
 sleep 3
+# Halaman Akun dulu (menu tambah akun ada di sana)
+tap_text "Akun" || adb shell input tap 540 2220
+sleep 4
+shot screenshot-04-akun-platform.png
 # Menu tambah akun
 tap_text "+ Tambah Akun" || adb shell input tap 900 175
 sleep 4
@@ -84,10 +106,6 @@ shot screenshot-03b-formulir-tambah-akun.png
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2
 ensure_foreground
-# Halaman Akun
-tap_text "Akun" || adb shell input tap 540 2220
-sleep 4
-shot screenshot-04-akun-platform.png
 # Halaman Saya
 tap_text "Saya" || adb shell input tap 900 2220
 sleep 4

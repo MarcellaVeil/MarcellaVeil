@@ -21434,3 +21434,40 @@ html[data-theme="dark"] .pool-warn-hint {
 @media (prefers-reduced-motion: reduce){
   .settings-tab-body,.mv-page-enter,.mv-list-enter{animation:none!important;}
 }
+
+/* ===== MarcellaVeil 1.0.3: home persis referensi ===== */
+.wx-mobile .mv-home-header{padding:16px 18px 10px;gap:12px;align-items:center;}
+.mv-home-logo-wrap{flex-shrink:0;width:58px;height:58px;border-radius:17px;padding:1.5px;background:linear-gradient(135deg,#1d7bff,#17b8d8 55%,#22c55e);box-shadow:0 10px 28px rgba(23,184,216,.35);}
+.mv-home-logo{width:100%;height:100%;border-radius:15.5px;border:none;box-shadow:none;display:block;object-fit:cover;}
+.mv-home-title{font-size:27px;white-space:nowrap;color:#fff;}
+:root[data-theme="light"] .mv-home-title{color:#0f1c30;}
+.mv-home-sub{font-size:13px;white-space:nowrap;overflow:visible;text-overflow:clip;}
+.mv-home-actions{margin-left:auto;display:flex;gap:10px;flex-shrink:0;}
+.mv-home-icon-btn{position:relative;width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(13,25,45,.55);border:1px solid rgba(125,211,252,.22);color:#e6f0fb;cursor:pointer;transition:transform .15s var(--mv-ease),background-color .25s ease;}
+.mv-home-icon-btn:active{transform:scale(.92);}
+.mv-home-icon-btn svg{width:21px;height:21px;}
+:root[data-theme="light"] .mv-home-icon-btn{background:rgba(255,255,255,.75);color:#1e3a5f;border-color:rgba(29,123,255,.25);}
+.mv-home-bell-dot{position:absolute;top:9px;right:11px;width:8px;height:8px;border-radius:50%;background:#1d7bff;box-shadow:0 0 0 2px rgba(7,16,31,.9);}
+/* Tab aktif gradasi penuh seperti referensi */
+.wx-mobile .wx-chat-filter-bar.is-mobile{margin:6px 14px 10px;}
+.wx-mobile .wx-chat-filter-bar.is-mobile .wx-chat-filter-pill.active{background:var(--mv-grad)!important;color:#fff!important;box-shadow:0 8px 22px rgba(23,184,216,.42);}
+.wx-mobile .wx-chat-filter-bar .lg-lens{display:none!important;}
+/* Empty state referensi */
+.mv-empty-ref{padding-top:8vh;gap:0;}
+.mv-empty-rings{width:210px;height:210px;margin:10px auto 30px;}
+.mv-empty-person-svg{width:84px;height:84px;color:#a9c3e2;}
+.mv-empty-plus{position:absolute;right:52px;bottom:48px;width:38px;height:38px;border-radius:50%;background:rgba(7,16,31,.85);border:2px solid #2dd4bf;color:#2dd4bf;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
+.mv-empty-spark{position:absolute;top:16px;right:26px;color:#38bdf8;font-size:20px;text-shadow:0 0 12px rgba(56,189,248,.9);}
+.mv-empty-title{font-size:34px;font-weight:800;}
+.mv-empty-sub{font-size:16px;max-width:320px;margin-top:12px;text-align:center;}
+.mv-empty-actions{width:min(360px,88vw);margin-top:34px;}
+.mv-empty-add{height:62px;border-radius:20px!important;font-size:19px;}
+.mv-empty-platforms{margin-top:18px;font-size:13px;}
+/* Menu bawah kaca gelap, ikon Pesan terisi biru + garis bawah gradasi */
+.wx-mobile .mobile-bottom-nav{border-radius:26px 26px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.35);}
+.wx-mobile .mobile-bottom-nav .lg-lens,.wx-mobile .mobile-bottom-nav .lg-lens-tail{display:none!important;}
+.wx-mobile .mobile-bottom-nav .mobile-nav-item{background:transparent!important;box-shadow:none!important;position:relative;color:#8fa8c8;}
+.wx-mobile .mobile-bottom-nav .mobile-nav-item.active{color:#fff;}
+:root[data-theme="light"] .wx-mobile .mobile-bottom-nav .mobile-nav-item.active{color:#0f4fd8;}
+.wx-mobile .mobile-bottom-nav .mobile-nav-item.active .mobile-nav-icon svg{fill:#1d7bff;stroke:#7dd3fc;}
+.wx-mobile .mobile-bottom-nav .mobile-nav-item.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5px;width:34px;height:3.5px;border-radius:99px;background:var(--mv-grad);box-shadow:0 0 12px rgba(23,184,216,.8);}

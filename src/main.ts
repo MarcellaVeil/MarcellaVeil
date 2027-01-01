@@ -18779,13 +18779,12 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
             if (effectiveFilter.startsWith("preset:")) {
               const presetName = effectiveFilter.slice("preset:".length);
               return `
-        <div class="empty-list mv-empty-enter">
-          <div class="mv-empty-rings" aria-hidden="true"><span class="mv-empty-person">👤<i>+</i></span></div>
+        <div class="empty-list mv-empty-enter mv-empty-ref">
+          <div class="mv-empty-rings" aria-hidden="true"><svg class="mv-empty-person-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7"/></svg><span class="mv-empty-plus">+</span><span class="mv-empty-spark">✦</span></div>
           <div class="mv-empty-title">Belum ada akun</div>
-          <div class="mv-empty-sub">Ketuk tombol di bawah buat tambah akun ${escapeHtml(presetName)} pertamamu</div>
+          <div class="mv-empty-sub">Ketuk tombol di bawah buat tambah akun pertamamu</div>
           <div class="im-empty-actions mv-empty-actions">
             <button class="btn primary mv-empty-add" data-quick-preset="${escapeHtml(presetName)}" type="button">+&nbsp; Tambah Akun ${escapeHtml(presetName)}</button>
-            <button class="btn mv-empty-all" data-chat-filter="all" type="button">Lihat Semua</button>
           </div>
           <div class="mv-empty-platforms">Muse • ChatGPT • Claude • Gemini • Grok • Flow • Qwen</div>
         </div>
@@ -18805,34 +18804,29 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
       `;
           })()
         : `
-        <div class="empty-list">
-          <div class="empty-icon-circle">${ICON_GROUP}</div>
-          <div>${q ? t("未找到匹配的对话或聊天记录") : t("暂无对话与账号")}</div>
-          <div>${q ? t("换个关键词试试") : t("点击右上角 + 新增 AI 账号或发起多账号群聊")}</div>
-          <div class="im-empty-actions">
-            <button id="mobile-goto-contacts-btn" class="btn" type="button">${tHtml("前往联系人")}</button>
-            <button id="create-group-btn" class="btn primary" type="button">${tHtml("+ 发起群聊")}</button>
+        <div class="empty-list mv-empty-enter mv-empty-ref">
+          <div class="mv-empty-rings" aria-hidden="true"><svg class="mv-empty-person-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7"/></svg><span class="mv-empty-plus">+</span><span class="mv-empty-spark">✦</span></div>
+          <div class="mv-empty-title">Belum ada akun</div>
+          <div class="mv-empty-sub">Ketuk tombol di bawah buat tambah akun pertamamu</div>
+          <div class="im-empty-actions mv-empty-actions">
+            <button class="btn primary mv-empty-add" data-quick-preset="Muse" type="button">+&nbsp; Tambah Akun Muse</button>
           </div>
+          <div class="mv-empty-platforms">Muse • ChatGPT • Claude • Gemini • Grok • Flow • Qwen</div>
         </div>
       `
       : `${renderChatMultiSelectBar(visibleAccountKeys, "mobile")}<div class="im-chat-list wx-mob-chat-list ${chatMultiSelectMode ? "is-multi-select" : ""}">${entries.map((e) => e.html).join("")}${mobHitsHtml}</div>`;
 
   return `
     <div class="mobile-im-header wx-mob-header mv-home-header">
-      <img class="mv-home-logo" src="/marcellaveil-logo.png" alt="" />
+      <span class="mv-home-logo-wrap"><img class="mv-home-logo" src="/marcellaveil-logo.png" alt="" /></span>
       <div class="mv-home-brand">
         <div class="mobile-im-title mv-home-title">Marcella<span>Veil</span></div>
         <div class="mv-home-sub">Semua akun AI dalam satu tempat</div>
       </div>
-      <div class="mobile-im-header-actions">
-        <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? "Urutan daftar: chat terbaru di atas. Ketuk untuk urutan tetap." : "Urutan daftar: tetap, tidak berubah oleh pesan baru. Ketuk untuk urutan terbaru."}" aria-label="Urutan daftar chat">${ICON_SORT}<span>Urutan: ${desktopChatSortMode === "recent" ? "Terbaru" : "Tetap"}</span></button>
-        <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
+      <div class="mv-home-actions">
+        <button id="mv-home-bell-btn" class="mv-home-icon-btn" type="button" title="Pengingat" aria-label="Pengingat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="mv-home-bell-dot" aria-hidden="true"></span></button>
+        <button id="settings-btn" class="mv-home-icon-btn" type="button" title="Pengaturan" aria-label="Pengaturan">${ICON_SETTINGS}</button>
       </div>
-    </div>
-    <div class="mobile-search-bar wx-mob-search-bar">
-      <span class="mobile-search-icon">${ICON_SEARCH}</span>
-      <input id="mobile-messages-search" class="mobile-search-input" type="search" placeholder="${tHtml("搜索对话、账号或群聊")}" value="${escapeHtml(mobileMessagesQuery)}" />
-      ${mobileMessagesQuery ? `<button id="mobile-messages-search-clear" class="mini-link-btn" type="button">${tHtml("清空")}</button>` : ""}
     </div>
     ${renderGlobalNoticeStrip("mobile")}
     ${renderSponsorBannerStrip("mobile")}
@@ -28163,6 +28157,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector("#settings-btn")?.addEventListener("click", () => {
     void openSettingsModal();
+  });
+  document.querySelector("#mv-home-bell-btn")?.addEventListener("click", () => {
+    void openSettingsModal("notifications");
   });
   document.querySelector("#me-security-btn")?.addEventListener("click", () => {
     void openSettingsModal();
