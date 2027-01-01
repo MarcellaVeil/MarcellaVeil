@@ -18780,13 +18780,14 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
               const presetName = effectiveFilter.slice("preset:".length);
               return `
         <div class="empty-list mv-empty-enter">
-          <div class="empty-icon-circle"><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:${customProviderBadgeColor(presetName)};color:#fff;font-weight:800;font-size:20px">${escapeHtml(presetName[0] ?? "?")}</span></div>
-          <div>Belum ada akun ${escapeHtml(presetName)}</div>
-          <div>Tambah akun ${escapeHtml(presetName)} pertamamu untuk mulai.</div>
-          <div class="im-empty-actions">
-            <button class="btn primary" data-quick-preset="${escapeHtml(presetName)}" type="button">+ Tambah Akun ${escapeHtml(presetName)}</button>
-            <button class="btn" data-chat-filter="all" type="button">Lihat Semua</button>
+          <div class="mv-empty-rings" aria-hidden="true"><span class="mv-empty-person">👤<i>+</i></span></div>
+          <div class="mv-empty-title">Belum ada akun</div>
+          <div class="mv-empty-sub">Ketuk tombol di bawah buat tambah akun ${escapeHtml(presetName)} pertamamu</div>
+          <div class="im-empty-actions mv-empty-actions">
+            <button class="btn primary mv-empty-add" data-quick-preset="${escapeHtml(presetName)}" type="button">+&nbsp; Tambah Akun ${escapeHtml(presetName)}</button>
+            <button class="btn mv-empty-all" data-chat-filter="all" type="button">Lihat Semua</button>
           </div>
+          <div class="mv-empty-platforms">Muse • ChatGPT • Claude • Gemini • Grok • Flow • Qwen</div>
         </div>
       `;
             }
@@ -18817,8 +18818,12 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
       : `${renderChatMultiSelectBar(visibleAccountKeys, "mobile")}<div class="im-chat-list wx-mob-chat-list ${chatMultiSelectMode ? "is-multi-select" : ""}">${entries.map((e) => e.html).join("")}${mobHitsHtml}</div>`;
 
   return `
-    <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${tHtml("叠号")}</div>
+    <div class="mobile-im-header wx-mob-header mv-home-header">
+      <img class="mv-home-logo" src="/marcellaveil-logo.png" alt="" />
+      <div class="mv-home-brand">
+        <div class="mobile-im-title mv-home-title">Marcella<span>Veil</span></div>
+        <div class="mv-home-sub">Semua akun AI dalam satu tempat</div>
+      </div>
       <div class="mobile-im-header-actions">
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? "Urutan daftar: chat terbaru di atas. Ketuk untuk urutan tetap." : "Urutan daftar: tetap, tidak berubah oleh pesan baru. Ketuk untuk urutan terbaru."}" aria-label="Urutan daftar chat">${ICON_SORT}<span>Urutan: ${desktopChatSortMode === "recent" ? "Terbaru" : "Tetap"}</span></button>
         <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
