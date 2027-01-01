@@ -491,7 +491,10 @@ class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
                     ViewCompat.setOnApplyWindowInsetsListener(contentView) { v, insets ->
                         val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
                         val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime()) && ime.bottom > 0
-                        val padBottom = if (imeVisible) ime.bottom else 0
+                        val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                        // Angkat WebView di atas navigation bar sistem (env(safe-area-inset-bottom)
+                        // bernilai 0 di Android WebView, jadi inset harus diterapkan native).
+                        val padBottom = maxOf(navBottom, if (imeVisible) ime.bottom else 0)
                         if (v.paddingBottom != padBottom) {
                             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, padBottom)
                         }

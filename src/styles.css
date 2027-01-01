@@ -7649,7 +7649,7 @@ button.group-round-chip {
   align-items: stretch;
   background: var(--list-bg);
   border-top: 1px solid var(--border);
-  padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+  padding: 6px 8px calc(max(env(safe-area-inset-bottom, 0px), 12px) + 6px);
   flex-shrink: 0;
   z-index: 20;
 }
@@ -11732,7 +11732,7 @@ button.group-round-chip {
   border-top: 1px solid var(--wx-mob-divider);
   margin-left: calc(env(safe-area-inset-left, 0px) * -1);
   margin-right: calc(env(safe-area-inset-right, 0px) * -1);
-  padding: 5px calc(env(safe-area-inset-right, 0px) + 8px) calc(env(safe-area-inset-bottom, 0px) + 5px) calc(env(safe-area-inset-left, 0px) + 8px);
+  padding: 5px calc(env(safe-area-inset-right, 0px) + 8px) calc(max(env(safe-area-inset-bottom, 0px), 12px) + 5px) calc(env(safe-area-inset-left, 0px) + 8px);
 }
 
 .wx-mobile .mobile-nav-item {
@@ -15929,7 +15929,7 @@ body.wx-col-resizing * {
   margin: 0;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 6px calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 6px) calc(env(safe-area-inset-left, 0px) + 12px);
+  padding: 6px calc(env(safe-area-inset-right, 0px) + 12px) calc(max(env(safe-area-inset-bottom, 0px), 12px) + 6px) calc(env(safe-area-inset-left, 0px) + 12px);
   border-radius: 0;
   background: color-mix(in srgb, var(--glass-surface) 92%, var(--stage-bg, #ffffff));
   border: none;
@@ -16161,7 +16161,7 @@ body.wx-col-resizing * {
   backdrop-filter: blur(var(--lg-mob-blur)) saturate(175%);
   -webkit-backdrop-filter: blur(var(--lg-mob-blur)) saturate(175%);
   padding-top: 22px;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 28px) + 16px);
 }
 
 .wx-mobile .inline-modal.animate-in:not(.direct-fullscreen-overlay) .modal-card {
