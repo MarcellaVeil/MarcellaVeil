@@ -1,0 +1,152 @@
+name: Build APK MarcellaVeil
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android (Community, Debug)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      NDK_VERSION: 28.2.13676358
+      BUILD_TOOLS: 36.0.0
+      SINGBOX_ANDROID_ABIS: arm64-v8a
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: z
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
+      CARGO_PROFILE_RELEASE_STRIP: "true"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: src-tauri/mobile-sing-box/go.sum
+      - name: Install Android SDK and NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+      - run: npm ci
+      - run: npm run tauri -- android init --ci --skip-targets-install
+      - name: Set Android launcher name to MarcellaVeil
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          res_dir = pathlib.Path("src-tauri/gen/android/app/src/main/res")
+          for strings in res_dir.glob("values*/strings.xml"):
+              txt = strings.read_text(encoding="utf-8")
+              for key in ("app_name", "main_activity_title"):
+                  txt = re.sub(
+                      rf'(<string name="{key}">)[^<]*(</string>)',
+                      r'\1MarcellaVeil\2',
+                      txt,
+                  )
+              strings.write_text(txt, encoding="utf-8")
+          PY
+      - name: Pin Android compileSdk/targetSdk to 36
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("src-tauri/gen/android/app/build.gradle.kts")
+          txt = p.read_text(encoding="utf-8")
+          txt = re.sub(r"\bcompileSdk\s*=\s*\d+", "compileSdk = 36", txt)
+          txt = re.sub(r"\btargetSdk\s*=\s*\d+", "targetSdk = 36", txt)
+          if "useLegacyPackaging" in txt:
+              txt = re.sub(r"useLegacyPackaging\s*=\s*true", "useLegacyPackaging = false", txt)
+          else:
+              txt = txt.replace(
+                  "    compileOptions {",
+                  "    packaging {\n        jniLibs {\n            useLegacyPackaging = false\n        }\n    }\n    compileOptions {",
+                  1,
+              )
+          p.write_text(txt, encoding="utf-8")
+          PY
+      - name: Patch AndroidManifest soft input mode
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("src-tauri/gen/android/app/src/main/AndroidManifest.xml")
+          txt = p.read_text(encoding="utf-8")
+          if "android:windowSoftInputMode" not in txt:
+              txt = re.sub(
+                  r'(<activity\b[^>]*android:name="\.MainActivity")',
+                  r'\1\n            android:windowSoftInputMode="adjustResize"',
+                  txt,
+                  count=1,
+              )
+          if "android:largeHeap" not in txt:
+              txt = re.sub(
+                  r'(<application\b)',
+                  r'\1 android:largeHeap="true"',
+                  txt,
+                  count=1,
+              )
+          # Pastikan izin install APK tidak ikut (pengamanan audit)
+          txt = re.sub(r'\s*<uses-permission[^>]*REQUEST_INSTALL_PACKAGES[^>]*/>', '', txt)
+          p.write_text(txt, encoding="utf-8")
+          PY
+      - name: Build debug APK (community, tanpa secret)
+        env:
+          DIEHAO_EDITION: community
+        run: |
+          ok=0
+          for attempt in 1 2 3; do
+            if npm run tauri -- android build --debug --apk --target aarch64 --ci; then
+              ok=1
+              break
+            fi
+            echo "Android debug APK build failed on attempt $attempt, retrying..." >&2
+            sleep 20
+          done
+          if [ "$ok" -ne 1 ]; then
+            exit 1
+          fi
+          debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
+          : "${debug_apk:?Missing debug APK}"
+          cp "$debug_apk" marcellaveil.apk
+          ls -lh marcellaveil.apk
+      - name: Verify APK signature
+        run: |
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose marcellaveil.apk
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump badging marcellaveil.apk | head -n 5 || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marcellaveil-apk-debug
+          path: marcellaveil.apk
+          if-no-files-found: error
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-debug-v1
+          name: MarcellaVeil APK (debug v1)
+          body: |
+            APK debug pertama MarcellaVeil (edisi community, tanpa telemetri/server pembuat asli).
+            Build otomatis dari commit ${{ github.sha }}.
+            Catatan: ini build debug untuk verifikasi/install awal, bukan rilis final bertanda tangan keystore sendiri.
+          files: marcellaveil.apk
+          fail_on_unmatched_files: true
