@@ -17,10 +17,27 @@ import {
 // Kunci aplikasi PIN (opsional, default mati; pengguna membuat PIN sendiri di Pengaturan > Keamanan)
 const MV_PIN_KEY = "marcellaveil_pin_hash";
 let mvPinUnlocked = false;
+let mvPinStatusText = "";
 async function mvPinHash(pin: string): Promise<string> {
-  const data = new TextEncoder().encode(`marcellaveil:${pin}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const clean = pin.trim();
+  try {
+    const data = new TextEncoder().encode(`marcellaveil:${clean}`);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    // Cadangan bila WebView tidak menyediakan crypto.subtle: hash deterministik lokal.
+    let h1 = 0xdeadbeef ^ clean.length;
+    let h2 = 0x41c6ce57 ^ clean.length;
+    const src = `marcellaveil:${clean}`;
+    for (let i = 0; i < src.length; i += 1) {
+      const ch = src.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return `f:${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
+  }
 }
 function mvPinEnabled(): boolean {
   try { return Boolean(localStorage.getItem(MV_PIN_KEY)); } catch { return false; }
@@ -30,7 +47,7 @@ function mvShowPinLock(): void {
   const overlay = document.createElement("div");
   overlay.id = "mv-pin-lock";
   overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0B1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;font-family:sans-serif";
-  overlay.innerHTML = `<div style="font-size:22px;font-weight:700">MarcellaVeil</div>
+  overlay.innerHTML = `<img src="/marcellaveil-logo.png" alt="" style="width:84px;height:84px;border-radius:22px;animation:mvSplashIn .45s cubic-bezier(.22,1,.36,1) both" /><div style="font-size:22px;font-weight:700">MarcellaVeil</div>
     <div style="opacity:.8;font-size:14px">Masukkan PIN untuk membuka aplikasi</div>
     <input id="mv-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" style="width:220px;padding:12px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff;text-align:center;font-size:18px" />
     <button id="mv-pin-open" type="button" style="width:220px;padding:12px;border-radius:12px;border:none;background:#2563EB;color:#fff;font-size:16px;font-weight:600">Buka</button>
@@ -39,18 +56,92 @@ function mvShowPinLock(): void {
   const input = overlay.querySelector<HTMLInputElement>("#mv-pin-input");
   const error = overlay.querySelector<HTMLElement>("#mv-pin-error");
   const tryOpen = async () => {
-    const pin = input?.value ?? "";
-    if ((await mvPinHash(pin)) === localStorage.getItem(MV_PIN_KEY)) {
+    const pin = (input?.value ?? "").trim();
+    let ok = false;
+    try { ok = pin.length > 0 && (await mvPinHash(pin)) === localStorage.getItem(MV_PIN_KEY); } catch { ok = false; }
+    if (ok) {
       mvPinUnlocked = true;
-      overlay.remove();
+      overlay.style.transition = "opacity .28s ease";
+      overlay.style.opacity = "0";
+      window.setTimeout(() => overlay.remove(), 280);
     } else if (error) {
       error.textContent = "PIN salah. Coba lagi.";
-      if (input) input.value = "";
+      if (input) { input.value = ""; input.focus(); }
     }
   };
   overlay.querySelector("#mv-pin-open")?.addEventListener("click", () => void tryOpen());
   input?.addEventListener("keydown", (e) => { if (e.key === "Enter") void tryOpen(); });
   setTimeout(() => input?.focus(), 50);
+}
+
+// Latar foto layar utama (Pengaturan > Tampilan). Foto disimpan lokal sebagai dataURL terkompresi.
+const MV_HOME_PHOTO_KEY = "marcellaveil_home_photo";
+const MV_HOME_OVERLAY_KEY = "marcellaveil_home_photo_overlay";
+let mvAnimatePageEnter = false;
+let mvSuppressCardClickUntil = 0;
+let mvAnimateListEnter = false;
+function mvHomePhoto(): string {
+  try { return localStorage.getItem(MV_HOME_PHOTO_KEY) || ""; } catch { return ""; }
+}
+function mvHomeOverlayPct(theme: "light" | "dark"): number {
+  const fallback = theme === "dark" ? 45 : 55;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MV_HOME_OVERLAY_KEY) || "{}") as Record<string, unknown>;
+    const v = Number(parsed[theme]);
+    return Number.isFinite(v) ? Math.max(0, Math.min(85, Math.round(v))) : fallback;
+  } catch { return fallback; }
+}
+function mvSetHomeOverlayPct(theme: "light" | "dark", pct: number): void {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MV_HOME_OVERLAY_KEY) || "{}") as Record<string, unknown>;
+    parsed[theme] = Math.max(0, Math.min(85, Math.round(pct)));
+    localStorage.setItem(MV_HOME_OVERLAY_KEY, JSON.stringify(parsed));
+  } catch { /* abaikan */ }
+}
+function mvApplyHomePhoto(): void {
+  const rootEl = document.documentElement;
+  const photo = mvHomePhoto();
+  if (!photo) {
+    delete rootEl.dataset.mvHomePhoto;
+    rootEl.style.removeProperty("--mv-home-photo");
+    rootEl.style.removeProperty("--mv-home-overlay");
+    return;
+  }
+  const dark = rootEl.dataset.theme === "dark";
+  const pct = mvHomeOverlayPct(dark ? "dark" : "light") / 100;
+  rootEl.dataset.mvHomePhoto = "true";
+  rootEl.style.setProperty("--mv-home-photo", `url("${photo}")`);
+  rootEl.style.setProperty("--mv-home-overlay", dark ? `rgba(5,8,16,${pct})` : `rgba(255,255,255,${pct})`);
+}
+async function mvCompressHomePhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Foto tidak bisa dibaca. Coba foto lain."));
+      el.src = url;
+    });
+    let maxDim = 1080;
+    let quality = 0.82;
+    let out = "";
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Foto tidak bisa diproses di perangkat ini.");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      out = canvas.toDataURL("image/jpeg", quality);
+      if (out.length < 900_000) break;
+      maxDim = Math.round(maxDim * 0.75);
+      quality = Math.max(0.55, quality - 0.1);
+    }
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
@@ -1060,6 +1151,7 @@ type ModalMode =
   | { kind: "cue-auth"; providerId?: ProviderId; uuid: string }
   | {
       kind: "custom-provider";
+      presetName?: string;
       nameDraft: string;
       shortNameDraft: string;
       entryUrlDraft: string;
@@ -2916,7 +3008,9 @@ function collectDashboardAlertItems(state: ManagerSnapshot): Array<{
   replacement: AccountRecord | null;
 }> {
   const enabledProviders = new Map(
-    state.providers.filter((p) => p.enabled).map((p) => [p.id, p])
+    state.providers
+      .filter((p) => p.enabled && (p.id === "muse" || p.id === "dot" || p.isCustom))
+      .map((p) => [p.id, p])
   );
   const items: Array<{
     acc: AccountRecord;
@@ -3021,6 +3115,7 @@ function effectiveTheme(): "light" | "dark" {
 function applyTheme(): void {
   const effective = effectiveTheme();
   document.documentElement.dataset.theme = effective;
+  mvApplyHomePhoto();
   void invoke("set_app_theme", {
     mode: themeMode,
     effectiveDark: effective === "dark",
@@ -11758,6 +11853,16 @@ async function closeCurrentModal(): Promise<void> {
       if (card) {
         await animateModalMorphClose(card, lastModalTriggerRect);
       }
+    } else if (snapshot && !appearanceConfig.reduceMotion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const overlay = document.querySelector<HTMLElement>(".wx-mobile .inline-modal:not(.direct-fullscreen-overlay)");
+      const card = overlay?.querySelector<HTMLElement>(".modal-card");
+      if (overlay && card) {
+        overlay.style.transition = "background .26s ease";
+        overlay.style.background = "rgba(9, 13, 26, 0)";
+        card.style.transition = "transform .26s cubic-bezier(.22,1,.36,1)";
+        card.style.transform = "translate3d(0, 105%, 0)";
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+      }
     }
     await setModal({ kind: "none" });
   } finally {
@@ -13642,6 +13747,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         : []),
       { id: "network" as const, label: t("网络与诊断") },
     ];
+    const ADVANCED_SETTINGS_TABS: SettingsTab[] = ["automation", "broadcast", "network", "computer", "mcp", "gateway", "integrations"];
+    const mainSettingsTabs = settingsTabs.filter((tb) => !ADVANCED_SETTINGS_TABS.includes(tb.id));
+    const advancedSettingsTabs = settingsTabs.filter((tb) => ADVANCED_SETTINGS_TABS.includes(tb.id));
     const requestedTab = modal.tab;
     const activeTab: SettingsTab = settingsTabs.some((tb) => tb.id === requestedTab)
       ? requestedTab
@@ -13669,7 +13777,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           <button id="mv-pin-save" class="btn primary" type="button">Simpan PIN</button>
           ${mvPinEnabled() ? `<button id="mv-pin-disable" class="btn" type="button">Matikan Kunci PIN</button>` : ""}
         </div>
-        <div id="mv-pin-status" class="modal-hint"></div>
+        <div id="mv-pin-status" class="modal-hint">${escapeHtml(mvPinStatusText)}</div>
       </div>
       <div class="appearance-section">
         <div class="appearance-row-head">
@@ -14176,6 +14284,31 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
               .join("")}
           </div>
         </div>
+      </div>
+      <div class="appearance-section">
+        <div class="appearance-row-head">
+          <div>
+            <div class="appearance-title">Latar Foto Layar Utama</div>
+            <div class="appearance-sub">${mvHomePhoto() ? "Foto latar aktif. Lapisan di atas foto membuat teks tetap terbaca." : "Pilih foto dari galeri untuk jadi latar layar utama."}</div>
+          </div>
+        </div>
+        ${mvHomePhoto() ? `<div class="mv-home-photo-preview" style="background-image:url(&quot;${escapeHtml(mvHomePhoto())}&quot;)" aria-hidden="true"></div>` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="btn primary" style="cursor:pointer;display:inline-flex;align-items:center">
+            ${mvHomePhoto() ? "Ganti Foto" : "Pilih Foto"}
+            <input id="mv-home-photo-file" type="file" accept="image/*" hidden />
+          </label>
+          ${mvHomePhoto() ? `<button id="mv-home-photo-clear" class="btn" type="button">Hapus Foto</button>` : ""}
+        </div>
+        ${mvHomePhoto() ? `
+        <div class="notify-sound-row">
+          <span class="notify-sound-label">${effectiveTheme() === "dark" ? "Kegelapan lapisan" : "Keputihan lapisan"}</span>
+          <div class="notify-sound-controls">
+            <input id="mv-home-photo-overlay" class="notify-volume-slider" type="range" min="0" max="85" step="1" value="${mvHomeOverlayPct(effectiveTheme())}" />
+            <span id="mv-home-photo-overlay-val" class="notify-volume-pct">${mvHomeOverlayPct(effectiveTheme())}%</span>
+          </div>
+        </div>` : ""}
+        <div id="mv-home-photo-status" class="modal-hint"></div>
       </div>
       <div class="appearance-section">
         <div>
@@ -14821,7 +14954,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="settings-shell">
               <aside class="settings-nav-col" role="tablist" aria-label="${tHtml("设置分类")}">
                 <div class="settings-nav-title">${tHtml("设置")}</div>
-                ${settingsTabs
+                ${mainSettingsTabs
                   .map(
                     (tb) => `
                       <button class="settings-nav-item${activeTab === tb.id ? " active" : ""}" type="button" role="tab" aria-selected="${activeTab === tb.id ? "true" : "false"}" data-settings-tab="${tb.id}" ${saving ? "disabled" : ""}>
@@ -14831,6 +14964,20 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                     `
                   )
                   .join("")}
+                ${advancedSettingsTabs.length > 0 ? `
+                <details class="settings-advanced" ${ADVANCED_SETTINGS_TABS.includes(activeTab) ? "open" : ""}>
+                  <summary>Pengaturan Lanjutan</summary>
+                  ${advancedSettingsTabs
+                    .map(
+                      (tb) => `
+                        <button class="settings-nav-item${activeTab === tb.id ? " active" : ""}" type="button" role="tab" aria-selected="${activeTab === tb.id ? "true" : "false"}" data-settings-tab="${tb.id}" ${saving ? "disabled" : ""}>
+                          <span class="settings-nav-dot" aria-hidden="true"></span>
+                          <span>${escapeHtml(tb.label)}</span>
+                        </button>
+                      `
+                    )
+                    .join("")}
+                </details>` : ""}
                 <div class="settings-nav-footer">
                   <button id="settings-github-btn" class="settings-nav-link" type="button" title="${tHtml("GitHub 开源仓库")}">
                     <span class="settings-nav-link-icon">${ICON_GITHUB}</span>
@@ -14874,13 +15021,25 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <button id="settings-close-x-btn" class="ghost-icon-btn modal-close-x" type="button" aria-label="${tHtml("关闭")}" title="${tHtml("关闭")}" ${saving ? "disabled" : ""}>${ICON_WIN_CLOSE}</button>
           </div>
           <div class="settings-tabs" role="tablist">
-            ${settingsTabs
+            ${mainSettingsTabs
               .map(
                 (tb) =>
                   `<button class="settings-tab-btn${activeTab === tb.id ? " active" : ""}" type="button" role="tab" aria-selected="${activeTab === tb.id ? "true" : "false"}" data-settings-tab="${tb.id}" ${saving ? "disabled" : ""}>${escapeHtml(tb.label)}</button>`
               )
               .join("")}
           </div>
+          ${advancedSettingsTabs.length > 0 ? `
+          <details class="settings-advanced" ${ADVANCED_SETTINGS_TABS.includes(activeTab) ? "open" : ""}>
+            <summary>Pengaturan Lanjutan</summary>
+            <div class="settings-tabs settings-tabs-advanced" role="tablist">
+              ${advancedSettingsTabs
+                .map(
+                  (tb) =>
+                    `<button class="settings-tab-btn${activeTab === tb.id ? " active" : ""}" type="button" role="tab" aria-selected="${activeTab === tb.id ? "true" : "false"}" data-settings-tab="${tb.id}" ${saving ? "disabled" : ""}>${escapeHtml(tb.label)}</button>`
+                )
+                .join("")}
+            </div>
+          </details>` : ""}
           <div class="settings-tab-body" role="tabpanel">
             ${tabBodyHtml}
           </div>
@@ -15191,7 +15350,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const ineligibleCount = state.accounts.length + extAgents.length - eligibleCount;
 
     const providerGroupsHtml = state.providers
-      .filter((p) => p.enabled)
+      .filter((p) => p.enabled && (!isMobilePlatform(state.platform) || p.id === "muse" || p.id === "dot" || p.isCustom))
       .map((p) => {
         const accs = state.accounts.filter((a) => {
           if (a.providerId !== p.id) return false;
@@ -15348,7 +15507,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       .filter(Boolean)
       .join("");
 
-    const pickerContent = `${providerGroupsHtml}${externalGroupHtml}`;
+    const isMobileGroup = isMobilePlatform(state.platform);
+    const pickerContent = isMobileGroup ? providerGroupsHtml : `${providerGroupsHtml}${externalGroupHtml}`;
     const hintText = formatGroupPickerHint(
       eligibleCount,
       ineligibleCount,
@@ -15358,15 +15518,15 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
 
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
-        <div class="modal-card group-modal-card">
-          <div class="modal-title">${editing ? t("编辑「{0}」", escapeHtml(gModal.group!.name)) : t("创建群聊")}</div>
+        <div class="modal-card group-modal-card mv-group-modal-card">
+          <div class="modal-title">${editing ? t("编辑「{0}」", escapeHtml(gModal.group!.name)) : isMobileGroup ? "Diskusi Bareng" : t("创建群聊")}</div>
           <input id="modal-group-name-input" class="modal-input" maxlength="32" placeholder="${tHtml("群聊名称（如：产品头脑风暴）")}" aria-label="${tHtml("群聊名称")}" value="${escapeHtml(gModal.nameDraft)}" ${saving ? "disabled" : ""} />
           <div class="group-picker-head-row">
-            <div class="modal-desc">${tHtml("选择参与群聊的网页账号或 API / CLI 成员")}</div>
-            <button id="open-external-agents-from-group-btn" class="mini-btn primary-text" type="button" ${saving ? "disabled" : ""}>${tHtml("+ 管理 API/CLI")}</button>
+            <div class="modal-desc">${isMobileGroup ? "Pilih akun yang ikut diskusi bareng" : tHtml("选择参与群聊的网页账号或 API / CLI 成员")}</div>
+            ${isMobileGroup ? "" : `<button id="open-external-agents-from-group-btn" class="mini-btn primary-text" type="button" ${saving ? "disabled" : ""}>${tHtml("+ 管理 API/CLI")}</button>`}
           </div>
           <div class="group-member-picker">
-            ${pickerContent || `<div class="group-picker-empty">${tHtml("当前没有可用成员，可登录网页或点击右上角添加 API / CLI")}</div>`}
+            ${pickerContent || `<div class="group-picker-empty">${isMobileGroup ? "Belum ada akun yang bisa ikut. Tambah akun dulu, lalu kembali ke sini." : tHtml("当前没有可用成员，可登录网页或点击右上角添加 API / CLI")}</div>`}
           </div>
           <div id="modal-group-hint" class="modal-hint">${escapeHtml(hintText)}</div>
           ${gModal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(gModal.error))}</div>` : ""}
@@ -16698,6 +16858,31 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
   if (modal.kind === "custom-provider") {
     const cpModal = modal;
     const saving = Boolean(cpModal.saving);
+    if (cpModal.presetName) {
+      const presetName = cpModal.presetName;
+      return `
+      <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
+        <div class="modal-card group-knowledge-modal-card">
+          <div class="modal-title">Tambah Akun ${escapeHtml(presetName)}</div>
+          <div class="modal-desc">Ketuk tombol di bawah, lalu masuk dengan akun ${escapeHtml(presetName)}-mu. Setiap akun tersimpan terpisah dan tidak tercampur.</div>
+          <details class="advanced-settings">
+            <summary>Pengaturan lanjutan</summary>
+            <div class="advanced-settings-body">
+              <input id="custom-site-name" class="modal-input" maxlength="32" placeholder="Nama platform" value="${escapeHtml(cpModal.nameDraft)}" ${saving ? "disabled" : ""} />
+              <input id="custom-site-short" class="modal-input" maxlength="12" placeholder="Nama singkat" value="${escapeHtml(cpModal.shortNameDraft)}" ${saving ? "disabled" : ""} />
+              <input id="custom-site-url" class="modal-input" maxlength="256" placeholder="Alamat situs" value="${escapeHtml(cpModal.entryUrlDraft)}" ${saving ? "disabled" : ""} />
+              <input id="custom-site-hosts" class="modal-input" maxlength="256" placeholder="Alamat masuk tambahan (opsional)" value="${escapeHtml(cpModal.allowedHostsDraft)}" ${saving ? "disabled" : ""} />
+            </div>
+          </details>
+          ${cpModal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(cpModal.error))}</div>` : ""}
+          <div class="modal-footer">
+            <button id="modal-cancel-btn" class="btn" type="button" ${saving ? "disabled" : ""}>Batal</button>
+            <button id="custom-site-save-btn" class="btn primary" type="button" ${saving ? "disabled" : ""}>${saving ? "Menambah..." : `Tambah Akun ${escapeHtml(presetName)}`}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    }
     const customList: CustomProviderRecord[] = state.customProviders ?? [];
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
@@ -17114,7 +17299,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
   }
   if (modal.kind === "dashboard") {
     const dModal = modal;
-    const enabledProvs = state.providers.filter((p) => p.enabled);
+    const enabledProvs = state.providers.filter(
+      (p) => p.enabled && (p.id === "muse" || p.id === "dot" || p.isCustom)
+    );
     const enabledSet = new Set(enabledProvs.map((p) => p.id));
     const provMap = new Map(enabledProvs.map((p) => [p.id, p]));
     const allAccs = state.accounts.filter((a) => enabledSet.has(a.providerId));
@@ -18269,6 +18456,9 @@ function renderMobileQuickMenu(state: ManagerSnapshot): string {
 }
 
 function renderMobileMessagesTab(state: ManagerSnapshot): string {
+  const animateList = mvAnimateListEnter;
+  mvAnimateListEnter = false;
+  void animateList;
   pruneChatSelectedAccounts(state);
   const visibleAccountKeys: string[] = [];
   const conflictsHtml = renderConflictsHtml(state);
@@ -18586,6 +18776,20 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
       `
         : effectiveFilter !== "all"
         ? (() => {
+            if (effectiveFilter.startsWith("preset:")) {
+              const presetName = effectiveFilter.slice("preset:".length);
+              return `
+        <div class="empty-list mv-empty-enter">
+          <div class="empty-icon-circle"><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:${customProviderBadgeColor(presetName)};color:#fff;font-weight:800;font-size:20px">${escapeHtml(presetName[0] ?? "?")}</span></div>
+          <div>Belum ada akun ${escapeHtml(presetName)}</div>
+          <div>Tambah akun ${escapeHtml(presetName)} pertamamu untuk mulai.</div>
+          <div class="im-empty-actions">
+            <button class="btn primary" data-quick-preset="${escapeHtml(presetName)}" type="button">+ Tambah Akun ${escapeHtml(presetName)}</button>
+            <button class="btn" data-chat-filter="all" type="button">Lihat Semua</button>
+          </div>
+        </div>
+      `;
+            }
             const filterProv = providerMap.get(effectiveFilter);
             return `
         <div class="empty-list">
@@ -18616,7 +18820,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
     <div class="mobile-im-header wx-mob-header">
       <div class="mobile-im-title">${tHtml("叠号")}</div>
       <div class="mobile-im-header-actions">
-        <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
+        <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? "Urutan daftar: chat terbaru di atas. Ketuk untuk urutan tetap." : "Urutan daftar: tetap, tidak berubah oleh pesan baru. Ketuk untuk urutan terbaru."}" aria-label="Urutan daftar chat">${ICON_SORT}<span>Urutan: ${desktopChatSortMode === "recent" ? "Terbaru" : "Tetap"}</span></button>
         <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
       </div>
     </div>
@@ -18630,7 +18834,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
     ${renderChatPlatformFilterBar(state, "mobile")}
     ${mobAccGroupBarHtml}
     ${conflictsHtml}
-    <div class="mobile-im-scroll">${bodyHtml}</div>
+    <div class="mobile-im-scroll${animateList ? " mv-list-enter" : ""}">${bodyHtml}</div>
   `;
 }
 
@@ -22605,6 +22809,7 @@ function render(): void {
     pendingRenderAfterComposition = false;
   }
   document.documentElement.dataset.platform = snapshot.platform;
+  mvApplyHomePhoto();
   mvShowPinLock();
   const sameModal = modal.kind !== "none" && modal.kind === lastRenderedModalKind;
   saveScrollPosition(sameModal);
@@ -22798,7 +23003,7 @@ function render(): void {
             <div class="lg-blob lg-blob-2"></div>
             <div class="lg-blob lg-blob-3"></div>
           </div>
-          <div class="mobile-im-body">${mobileBodyHtml}</div>
+          <div class="mobile-im-body${mvAnimatePageEnter ? " mv-page-enter" : ""}">${mobileBodyHtml}</div>
           <nav class="mobile-bottom-nav" data-lg-lens-axis="x" aria-label="${tHtml("主导航")}">
             <button class="mobile-nav-item ${mobileTab === "messages" ? "active" : ""}" data-mobile-tab="messages" type="button">
               <span class="mobile-nav-icon">${ICON_CHAT_BUBBLE}${unreadTotal > 0 ? renderUnreadBadgeHtml(unreadTotal, "wx-unread-badge mobile-nav-badge") : anyGroupNeedsAuth ? `<span class="warn-dot" aria-hidden="true"></span>` : ""}</span>
@@ -22902,6 +23107,7 @@ function render(): void {
     syncDesktopLeftPaneWidthToBackend(false);
   }
 
+  mvAnimatePageEnter = false;
   bindEvents(snapshot, provider);
   if (pluginsBridge) {
     pluginsBridge.syncPluginFpMount(
@@ -23927,6 +24133,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   const MOBILE_TAB_ORDER: readonly MobileTab[] = ["messages", "contacts", "me"];
   const switchMobileTab = (next: MobileTab) => {
     if (mobileTab === next) return;
+    mvAnimatePageEnter = true;
     mobileTab = next;
     mobileQuickMenuOpen = false;
     mobileGroupToolsOpen = false;
@@ -24038,14 +24245,63 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector("#mobile-quick-menu-btn")?.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    mobileQuickMenuOpen = !mobileQuickMenuOpen;
+    if (mobileQuickMenuOpen) {
+      document.querySelector<HTMLElement>("#mobile-quick-backdrop")?.click();
+      return;
+    }
+    mobileQuickMenuOpen = true;
     rerenderPreservingScroll();
   });
 
-  document.querySelector("#mobile-quick-backdrop")?.addEventListener("click", () => {
-    mobileQuickMenuOpen = false;
-    rerenderPreservingScroll();
-  });
+  const closeQuickMenuAnimated = () => {
+    const menu = document.querySelector<HTMLElement>(".mobile-quick-menu");
+    const backdrop = document.querySelector<HTMLElement>("#mobile-quick-backdrop");
+    const finish = () => { mobileQuickMenuOpen = false; rerenderPreservingScroll(); };
+    if (!menu || appearanceConfig.reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    menu.style.transition = "transform .26s cubic-bezier(.22,1,.36,1), opacity .26s ease";
+    menu.style.transform = "translate3d(0, 110%, 0)";
+    menu.style.opacity = "0";
+    if (backdrop) { backdrop.style.transition = "opacity .26s ease"; backdrop.style.opacity = "0"; }
+    window.setTimeout(finish, 250);
+  };
+  document.querySelector("#mobile-quick-backdrop")?.addEventListener("click", closeQuickMenuAnimated);
+  {
+    const menu = document.querySelector<HTMLElement>(".mobile-quick-menu");
+    let startY: number | null = null;
+    let startAt = 0;
+    let dy = 0;
+    menu?.addEventListener("touchstart", (ev) => {
+      startY = ev.touches[0].clientY; startAt = Date.now(); dy = 0;
+    }, { passive: true });
+    menu?.addEventListener("touchmove", (ev) => {
+      if (startY === null || !menu) return;
+      dy = Math.max(0, ev.touches[0].clientY - startY);
+      menu.style.transition = "none";
+      menu.style.transform = `translate3d(0, ${dy}px, 0)`;
+    }, { passive: true });
+    const endQuickDrag = () => {
+      if (startY === null || !menu) return;
+      const fast = Date.now() - startAt < 260 && dy > 30;
+      if (dy > 10) mvSuppressCardClickUntil = Date.now() + 400;
+      startY = null;
+      if (dy > 70 || fast) {
+        closeQuickMenuAnimated();
+      } else {
+        menu.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)";
+        menu.style.transform = "translate3d(0, 0, 0)";
+        window.setTimeout(() => { menu.style.transition = ""; menu.style.transform = ""; }, 320);
+      }
+      dy = 0;
+    };
+    menu?.addEventListener("touchend", endQuickDrag, { passive: true });
+    menu?.addEventListener("touchcancel", endQuickDrag, { passive: true });
+    menu?.addEventListener("click", (ev) => {
+      if (Date.now() < mvSuppressCardClickUntil) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+  }
 
   document.querySelectorAll<HTMLElement>("[data-quick-add-provider]").forEach((btn) => {
     btn.addEventListener("click", async (ev) => {
@@ -24308,7 +24564,15 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     btn.addEventListener("click", () => {
       const next = btn.dataset.chatFilter;
       if (next?.startsWith("preset:")) {
-        void openCustomProviderModal(next.slice("preset:".length));
+        if (chatPlatformFilter === next) return;
+        saveScrollPosition();
+        const bar = btn.closest<HTMLElement>(".wx-chat-filter-bar");
+        if (bar) lastChatFilterBarScrollLeft = bar.scrollLeft;
+        setChatPlatformFilter(next);
+        mvAnimateListEnter = true;
+        scrollOffsets["mobile:messages"] = 0;
+        render();
+        restoreScrollPosition();
         return;
       }
       if (!next || isUnsupportedProviderId(next, snapshot)) return;
@@ -24393,6 +24657,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         syncDesktopOverlayActive();
       }
       setChatPlatformFilter(next);
+      mvAnimateListEnter = true;
       if (isDesktop && targetSwitch?.kind === "group") {
         viewMode = "groups";
         cueStageError = "";
@@ -27925,14 +28190,22 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     const input = document.querySelector<HTMLInputElement>("#mv-pin-new");
     const status = document.querySelector<HTMLElement>("#mv-pin-status");
     const pin = (input?.value ?? "").trim();
-    if (!/^\d{4,12}$/.test(pin)) { if (status) status.textContent = "PIN harus 4-12 angka."; return; }
+    if (!/^\d{4,12}$/.test(pin)) {
+      mvPinStatusText = "PIN harus 4-12 angka.";
+      if (status) status.textContent = mvPinStatusText;
+      return;
+    }
     try { localStorage.setItem(MV_PIN_KEY, await mvPinHash(pin)); } catch { /* abaikan */ }
-    if (status) status.textContent = "Kunci PIN aktif. Layar kunci muncul saat aplikasi dibuka lagi.";
+    mvPinUnlocked = true;
+    mvPinStatusText = "PIN tersimpan. Kunci PIN aktif dan akan diminta saat aplikasi dibuka lagi.";
     if (input) input.value = "";
     rerenderPreservingScroll();
   });
   document.querySelector<HTMLButtonElement>("#mv-pin-disable")?.addEventListener("click", () => {
     try { localStorage.removeItem(MV_PIN_KEY); } catch { /* abaikan */ }
+    mvPinUnlocked = true;
+    document.getElementById("mv-pin-lock")?.remove();
+    mvPinStatusText = "Kunci PIN dimatikan.";
     rerenderPreservingScroll();
   });
   document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
@@ -35427,22 +35700,54 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   document.querySelector("#sync-close-x-btn")?.addEventListener("click", handleCloseModalClick);
   document.querySelector("#proxy-pool-close-x-btn")?.addEventListener("click", handleCloseModalClick);
   // Ketuk area gelap di luar kartu menutup bottom sheet/dialog
-  document.querySelector<HTMLElement>(".inline-modal")?.addEventListener("click", (ev) => {
+  const modalOverlayEl2 = document.querySelector<HTMLElement>(".inline-modal");
+  modalOverlayEl2?.addEventListener("click", (ev) => {
     if (ev.target === ev.currentTarget) void handleCloseModalClick();
   });
-  // Geser ke bawah pada kartu (saat posisi scroll di atas) menutup bottom sheet
+  // Geser ke bawah mengikuti jari (saat scroll di atas) menutup bottom sheet
   {
     const card = document.querySelector<HTMLElement>(".inline-modal .modal-card");
     let touchStartY: number | null = null;
+    let touchStartAt = 0;
+    let dragDy = 0;
     card?.addEventListener("touchstart", (ev) => {
       touchStartY = card.scrollTop <= 0 ? ev.touches[0].clientY : null;
+      touchStartAt = Date.now();
+      dragDy = 0;
     }, { passive: true });
-    card?.addEventListener("touchend", (ev) => {
+    card?.addEventListener("touchmove", (ev) => {
       if (touchStartY === null) return;
-      const dy = ev.changedTouches[0].clientY - touchStartY;
-      touchStartY = null;
-      if (dy > 90 && card.scrollTop <= 0) void handleCloseModalClick();
+      const dy = ev.touches[0].clientY - touchStartY;
+      if (dy <= 0 || card.scrollTop > 0) return;
+      dragDy = dy;
+      card.style.transition = "none";
+      card.style.transform = `translate3d(0, ${dy}px, 0)`;
+      if (modalOverlayEl2) modalOverlayEl2.style.background = `rgba(9, 13, 26, ${Math.max(0.05, 0.34 - dy / 900)})`;
     }, { passive: true });
+    const endDrag = () => {
+      if (touchStartY === null || !card) return;
+      const dy = dragDy;
+      const fast = Date.now() - touchStartAt < 260 && dy > 36;
+      touchStartY = null;
+      dragDy = 0;
+      if (dy > 10) mvSuppressCardClickUntil = Date.now() + 400;
+      if ((dy > 90 || fast) && card.scrollTop <= 0) {
+        void handleCloseModalClick();
+      } else {
+        card.style.transition = "transform .3s cubic-bezier(.22,1,.36,1)";
+        card.style.transform = "translate3d(0, 0, 0)";
+        if (modalOverlayEl2) {
+          modalOverlayEl2.style.transition = "background .3s ease";
+          modalOverlayEl2.style.background = "";
+        }
+        window.setTimeout(() => { card.style.transition = ""; card.style.transform = ""; }, 320);
+      }
+    };
+    card?.addEventListener("touchend", endDrag, { passive: true });
+    card?.addEventListener("touchcancel", endDrag, { passive: true });
+    card?.addEventListener("click", (ev) => {
+      if (Date.now() < mvSuppressCardClickUntil) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
   }
 
   document.querySelector("#modal-confirm-btn")?.addEventListener("click", async () => {
@@ -36163,6 +36468,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     const preset = CUSTOM_SITE_PRESETS.find((p) => p.name === presetName);
     await setModal({
       kind: "custom-provider",
+      presetName: preset?.name,
       nameDraft: preset?.name ?? "",
       shortNameDraft: preset?.shortName ?? "",
       entryUrlDraft: preset?.entryUrl ?? "",
@@ -36633,6 +36939,19 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
         allowedHosts: hosts,
       });
       syncViewModeFromSnapshot(snapshot);
+      if (modal === cur && cur.presetName) {
+        const created = snapshot.providers.find(
+          (p) => p.isCustom && localizeProviderShortName(p) === cur.presetName
+        );
+        cur.saving = false;
+        if (created) {
+          setChatPlatformFilter(created.id);
+          await openAddModalForProvider(created.id as ProviderId);
+          return;
+        }
+        await setModal({ kind: "none" });
+        return;
+      }
       if (modal === cur) {
         cur.nameDraft = "";
         cur.shortNameDraft = "";
@@ -37029,6 +37348,31 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   });
   document.querySelector<HTMLInputElement>("#appearance-reduce-motion")?.addEventListener("change", (ev) => {
     updateAppearanceConfig({ reduceMotion: Boolean((ev.currentTarget as HTMLInputElement).checked) }, false);
+  });
+  document.querySelector<HTMLInputElement>("#mv-home-photo-file")?.addEventListener("change", async (ev) => {
+    const file = (ev.currentTarget as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const status = document.querySelector<HTMLElement>("#mv-home-photo-status");
+    try {
+      const dataUrl = await mvCompressHomePhoto(file);
+      localStorage.setItem(MV_HOME_PHOTO_KEY, dataUrl);
+      mvApplyHomePhoto();
+      rerenderPreservingScroll();
+    } catch (err) {
+      if (status) status.textContent = err instanceof Error ? err.message : "Foto gagal disimpan. Coba foto yang lebih kecil.";
+    }
+  });
+  document.querySelector("#mv-home-photo-clear")?.addEventListener("click", () => {
+    try { localStorage.removeItem(MV_HOME_PHOTO_KEY); } catch { /* abaikan */ }
+    mvApplyHomePhoto();
+    rerenderPreservingScroll();
+  });
+  document.querySelector<HTMLInputElement>("#mv-home-photo-overlay")?.addEventListener("input", (ev) => {
+    const pct = Number((ev.currentTarget as HTMLInputElement).value);
+    mvSetHomeOverlayPct(effectiveTheme(), pct);
+    mvApplyHomePhoto();
+    const val = document.querySelector<HTMLElement>("#mv-home-photo-overlay-val");
+    if (val) val.textContent = `${Math.round(pct)}%`;
   });
   document.querySelector<HTMLInputElement>("#appearance-user-avatar-file")?.addEventListener("change", async (ev) => {
     const file = (ev.currentTarget as HTMLInputElement).files?.[0];

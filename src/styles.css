@@ -21148,3 +21148,225 @@ html[data-theme="dark"] .pool-warn-hint {
 .me-advanced[open] > summary::after { content: "▾"; }
 .me-advanced .me-section { margin-top: 10px; }
 .me-security-icon { font-size: 18px; line-height: 1; }
+
+/* ===== MarcellaVeil 1.0.1: animasi mulus, kartu bawah, latar foto ===== */
+:root {
+  --mv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mv-dur: 0.28s;
+}
+@keyframes mvSplashIn {
+  from { opacity: 0; transform: scale(0.86) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes mvPageIn {
+  from { opacity: 0; transform: translate3d(14px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mvListIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mvSheetUp {
+  from { opacity: 0.4; transform: translate3d(0, 56px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mvFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.mv-page-enter { animation: mvPageIn var(--mv-dur) var(--mv-ease) both; }
+.mv-list-enter { animation: mvListIn var(--mv-dur) var(--mv-ease) both; }
+.mv-empty-enter { animation: mvListIn var(--mv-dur) var(--mv-ease) both; }
+
+/* Tombol: transisi halus + umpan balik ketuk */
+.btn, .mini-btn, .mobile-nav-item, .wx-chat-filter-pill, .settings-tab-btn,
+.appearance-seg-btn, .mobile-quick-item, .qq-head-add-btn, .wx-tool-chip {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    transform 0.15s var(--mv-ease), opacity 0.2s ease;
+}
+.btn:active, .mini-btn:active, .mobile-quick-item:active, .settings-tab-btn:active {
+  transform: scale(0.97);
+}
+.wx-chat-filter-bar.is-mobile .wx-chat-filter-pill {
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.15s var(--mv-ease);
+}
+.wx-chat-filter-bar.is-mobile .lg-lens,
+.wx-chat-filter-bar.is-mobile .lg-lens-tail {
+  transition: opacity 0.2s ease;
+}
+.mobile-bottom-nav .mobile-nav-item { transition: color 0.25s ease, transform 0.15s var(--mv-ease); }
+.mobile-bottom-nav .mobile-nav-item:active { transform: scale(0.94); }
+.wx-mob-chat-row, .qq-section, .me-cell {
+  transition: background-color 0.2s ease, transform 0.15s var(--mv-ease);
+}
+.wx-mob-chat-row:active { transform: scale(0.99); }
+
+/* Tombol + Tambah Akun sama ukuran dengan tombol Urutan */
+.wx-mobile .mobile-add-account-btn,
+.wx-mobile .mobile-sort-btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+}
+.wx-mobile .mobile-add-account-btn { font-weight: 700; }
+.wx-mobile .mobile-sort-btn { font-weight: 600; }
+
+/* Menu tambah akun: kartu dari bawah + backdrop gelap */
+.wx-mobile .mobile-quick-backdrop {
+  background: rgba(9, 13, 26, 0.34);
+  animation: mvFadeIn 0.24s ease both;
+  z-index: 60;
+}
+.wx-mobile > .mobile-quick-menu {
+  position: fixed;
+  top: auto;
+  left: 12px;
+  right: 12px;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 10px);
+  min-width: 0;
+  max-height: 78vh;
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 18px 8px 10px;
+  z-index: 61;
+  animation: mvSheetUp 0.3s var(--mv-ease) both;
+  touch-action: pan-y;
+}
+.wx-mobile > .mobile-quick-menu::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  opacity: 0.45;
+}
+.wx-mobile .mobile-quick-item { padding: 12px 12px; font-size: 15px; border-radius: 14px; }
+
+/* Kartu bawah (modal): naik mulus, backdrop memudar */
+.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) {
+  animation: mvFadeIn 0.24s ease both;
+}
+.wx-mobile .inline-modal.animate-in:not(.direct-fullscreen-overlay) .modal-card {
+  animation: mvSheetUp 0.32s var(--mv-ease) both;
+}
+.wx-mobile .inline-modal:not(.direct-fullscreen-overlay) .modal-card {
+  touch-action: pan-y;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 14px);
+}
+/* Diskusi Bareng: tombol tidak mepet keyboard / tepi bawah */
+.wx-mobile .mv-group-modal-card .modal-footer {
+  position: sticky;
+  bottom: 0;
+  padding-top: 10px;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 6px);
+  background: inherit;
+}
+
+/* Pengaturan Lanjutan (tersembunyi dari tampilan utama) */
+.settings-advanced { margin-top: 10px; }
+.settings-advanced > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-sub);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.settings-advanced > summary::-webkit-details-marker { display: none; }
+.settings-advanced > summary::after { content: "▸"; float: right; }
+.settings-advanced[open] > summary::after { content: "▾"; }
+.settings-advanced .settings-tabs-advanced { margin-top: 8px; }
+.settings-nav-col .settings-advanced > summary { border: none; padding: 8px 10px; }
+.settings-nav-col .settings-advanced .settings-nav-item { width: 100%; }
+
+/* Latar foto layar utama */
+.mv-home-photo-preview {
+  height: 110px;
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+:root[data-mv-home-photo="true"] .wx-mobile {
+  background: transparent;
+}
+:root[data-mv-home-photo="true"] .wx-mobile::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--mv-home-photo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: mvFadeIn 0.4s ease both;
+}
+:root[data-mv-home-photo="true"] .wx-mobile::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--mv-home-overlay);
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+:root[data-mv-home-photo="true"] .wx-mobile .lg-blobs-mobile { display: none; }
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .wx-mob-chat-row,
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .qq-section,
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .me-section,
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .mobile-bottom-nav,
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .wx-chat-filter-bar.is-mobile,
+:root[data-mv-home-photo="true"][data-theme="dark"] .wx-mobile .wx-mob-search-bar {
+  background: rgba(13, 18, 30, 0.62);
+}
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .wx-mob-chat-row,
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .qq-section,
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .me-section,
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .mobile-bottom-nav,
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .wx-chat-filter-bar.is-mobile,
+:root[data-mv-home-photo="true"][data-theme="light"] .wx-mobile .wx-mob-search-bar {
+  background: rgba(255, 255, 255, 0.74);
+}
+
+/* Hormati kurangi gerak */
+@media (prefers-reduced-motion: reduce) {
+  .mv-page-enter, .mv-list-enter, .mv-empty-enter,
+  .wx-mobile > .mobile-quick-menu,
+  .wx-mobile .mobile-quick-backdrop,
+  .wx-mobile .inline-modal:not(.direct-fullscreen-overlay),
+  .wx-mobile .inline-modal.animate-in:not(.direct-fullscreen-overlay) .modal-card,
+  :root[data-mv-home-photo="true"] .wx-mobile::before {
+    animation: none !important;
+  }
+  .btn, .mini-btn, .mobile-nav-item, .wx-chat-filter-pill, .settings-tab-btn,
+  .appearance-seg-btn, .mobile-quick-item, .wx-mob-chat-row {
+    transition: none !important;
+  }
+}
+:root[data-reduce-motion="true"] .mv-page-enter,
+:root[data-reduce-motion="true"] .mv-list-enter,
+:root[data-reduce-motion="true"] .mv-empty-enter,
+:root[data-reduce-motion="true"] .wx-mobile > .mobile-quick-menu,
+:root[data-reduce-motion="true"] .wx-mobile .inline-modal.animate-in:not(.direct-fullscreen-overlay) .modal-card {
+  animation: none !important;
+}
+/* Masuk AI/akun & diskusi: geser masuk mulus */
+.wx-mobile .direct-fullscreen-overlay { animation: mvPageIn var(--mv-dur) var(--mv-ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .wx-mobile .direct-fullscreen-overlay { animation: none !important; }
+}

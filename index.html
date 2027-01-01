@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -31,9 +31,24 @@
         box-sizing: border-box;
         text-align: center;
       }
+      .maam-boot-logo {
+        width: 104px; height: 104px; border-radius: 26px;
+        box-shadow: 0 14px 36px rgba(15,23,42,.22);
+        animation: mvSplashIn .5s cubic-bezier(.22,1,.36,1) both;
+      }
+      .maam-boot-name { font-size: 22px; font-weight: 750; letter-spacing: .2px;
+        animation: mvSplashIn .5s .06s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes mvSplashIn {
+        from { opacity: 0; transform: scale(.86) translateY(10px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .maam-boot-logo, .maam-boot-name { animation: none; }
+        .maam-boot-spinner { animation-duration: 1.6s; }
+      }
       .maam-boot-spinner {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
         border-radius: 999px;
         border: 3px solid rgba(59, 130, 246, 0.25);
         border-top-color: #3b82f6;
@@ -69,8 +84,10 @@
   <body>
     <div id="app">
       <div id="maam-boot-shell" class="maam-boot-shell">
+        <img class="maam-boot-logo" src="/marcellaveil-logo.png" alt="MarcellaVeil" />
+        <div class="maam-boot-name">MarcellaVeil</div>
         <div class="maam-boot-spinner" aria-hidden="true"></div>
-        <div style="font-size:13px;opacity:0.75;">Memuat MarcellaVeil… / Loading…</div>
+        <div style="font-size:13px;opacity:0.75;">Memuat…</div>
       </div>
     </div>
     <script>
@@ -82,7 +99,7 @@
           var shell = document.getElementById("maam-boot-shell");
           if (!shell) return;
           var ua = (navigator && navigator.userAgent) ? navigator.userAgent : "";
-          var msg = [reason || "首屏初始化超时", bootErrors.join("\n"), ua ? ("UA: " + ua) : ""]
+          var msg = [reason || "Memuat terlalu lama", bootErrors.join("\n")]
             .filter(Boolean)
             .join("\n\n");
           shell.innerHTML = "";
@@ -91,7 +108,7 @@
           var title = document.createElement("div");
           title.style.fontWeight = "700";
           title.style.marginBottom = "8px";
-          title.textContent = "页面加载受阻 / Page Failed to Render";
+          title.textContent = "Aplikasi gagal dimuat";
           var pre = document.createElement("pre");
           pre.style.margin = "0";
           pre.style.whiteSpace = "pre-wrap";
@@ -101,7 +118,7 @@
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "maam-boot-btn";
-          btn.textContent = "重新加载 / Reload";
+          btn.textContent = "Muat Ulang";
           btn.onclick = function () { location.reload(); };
           box.appendChild(title);
           box.appendChild(pre);
@@ -112,7 +129,7 @@
           if (window.__maamAppMounted) return;
           var text = (ev && ev.message) ? ev.message : "Script error";
           bootErrors.push(text);
-          showFallback("脚本启动异常");
+          showFallback("Terjadi kesalahan saat membuka aplikasi.");
         });
         window.addEventListener("unhandledrejection", function (ev) {
           if (window.__maamAppMounted) return;
@@ -120,7 +137,7 @@
           bootErrors.push(r && r.message ? r.message : String(r || "Promise rejected"));
         });
         window.setTimeout(function () {
-          showFallback("首屏初始化超过 12 秒，系统 WebView 可能被省电策略挂起或版本过旧。");
+          showFallback("Memuat terlalu lama. Tutup lalu buka lagi aplikasinya.");
         }, 12000);
       })();
     </script>
