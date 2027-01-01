@@ -1,9 +1,9 @@
 name: Build APK MarcellaVeil
 
+# Manual saja: build rilis 1.0.0 tidak boleh jalan sebelum secret keystore
+# resmi terpasang oleh Joni (lihat PANDUAN-KEYSTORE.md di repo induk).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   android:
-    name: Android (Community, Release-signed-debug)
+    name: Android (Community)
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
@@ -25,6 +25,7 @@ jobs:
       CARGO_PROFILE_RELEASE_LTO: thin
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
       CARGO_PROFILE_RELEASE_STRIP: "true"
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -128,9 +129,13 @@ jobs:
           p.write_text(txt, encoding="utf-8")
           print("minify" , "isMinifyEnabled = true" in txt, "shrink", "isShrinkResources = true" in txt)
           PY
-      - name: Build release APK (optimized, signed with debug key) (community, tanpa secret)
+      - name: Build release APK (optimized) (community)
         env:
           DIEHAO_EDITION: community
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ok=0
           for attempt in 1 2 3; do
@@ -149,14 +154,35 @@ jobs:
             unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*.apk' | head -n 1)
           fi
           : "${unsigned:?Missing release APK}"
-          # Tanda tangani dengan kunci debug sekali pakai (belum keystore release resmi)
-          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
-            --ks "$RUNNER_TEMP/debug.keystore" --ks-key-alias androiddebugkey \
-            --ks-pass pass:android --key-pass pass:android \
-            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out marcellaveil.apk "$RUNNER_TEMP/aligned.apk"
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            # Tanda tangan resmi: keystore dari secret Joni, file sementara di runner saja.
+            KS_FILE="$RUNNER_TEMP/release.keystore"
+            trap 'rm -f "$KS_FILE"' EXIT
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_FILE"
+            chmod 600 "$KS_FILE"
+            "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
+              --ks "$KS_FILE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+              --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+              --out marcellaveil.apk "$RUNNER_TEMP/aligned.apk"
+            rm -f "$KS_FILE"
+            trap - EXIT
+            echo "## ✅ APK bertanda tangan RESMI (keystore Joni)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Secret belum lengkap: kunci debug sekali pakai, BUKAN rilis resmi.
+            keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+            "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
+              --ks "$RUNNER_TEMP/debug.keystore" --ks-key-alias androiddebugkey \
+              --ks-pass pass:android --key-pass pass:android \
+              --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+              --out marcellaveil.apk "$RUNNER_TEMP/aligned.apk"
+            {
+              echo "## ⚠️ BELUM bertanda tangan resmi"
+              echo "Secret keystore belum lengkap (ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD)."
+              echo "APK ini memakai kunci debug sekali pakai dan TIDAK diterbitkan sebagai rilis resmi."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           ls -lh marcellaveil.apk
       - name: Verify APK signature
         run: |
@@ -164,17 +190,20 @@ jobs:
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump badging marcellaveil.apk | head -n 5 || true
       - uses: actions/upload-artifact@v7
         with:
-          name: marcellaveil-apk-debug
+          name: marcellaveil-apk
           path: marcellaveil.apk
           if-no-files-found: error
-      - name: Publish APK to GitHub Release
+      - name: Publish APK resmi ke GitHub Release
+        if: env.HAS_KEYSTORE == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-debug-v2
-          name: MarcellaVeil APK v2 (optimized, debug-signed)
+          tag_name: v1.0.0
+          name: MarcellaVeil 1.0.0 (resmi)
           body: |
-            APK MarcellaVeil v2 (edisi community, tanpa telemetri/server pembuat asli).
-            Build otomatis dari commit ${{ github.sha }}.
-            Catatan: build release teroptimasi (strip+R8) tetapi masih ditandatangani kunci debug, bukan keystore release resmi. Bila update di atas v1 gagal karena beda tanda tangan, uninstall v1 dulu.
+            MarcellaVeil 1.0.0 — rilis resmi pertama, ditandatangani keystore pemilik.
+            Edisi community, tanpa telemetri/server pembuat asli.
+            Build dari commit ${{ github.sha }}.
+            Catatan: pindah dari versi debug lama perlu satu kali hapus-install;
+            update sesudah 1.0.0 bisa langsung ditimpa, data akun tetap aman.
           files: marcellaveil.apk
           fail_on_unmatched_files: true
