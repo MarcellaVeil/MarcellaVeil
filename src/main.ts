@@ -2778,6 +2778,14 @@ const CUSTOM_SITE_PRESETS: Array<{ name: string; shortName: string; entryUrl: st
 ];
 
 function customProviderBadgeColor(providerId: string): string {
+  const known: Record<string, string> = {
+    chatgpt: "#10a37f", claude: "#d97757", gemini: "#2563eb", grok: "#111111",
+    flow: "#7c3aed", qwen: "#a78bfa", doubao: "#0ea5e9",
+  };
+  const key = providerId.toLowerCase();
+  for (const [name, color] of Object.entries(known)) {
+    if (key.includes(name)) return color;
+  }
   const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2"];
   let hash = 0;
   for (let i = 0; i < providerId.length; i += 1) {
@@ -2978,7 +2986,7 @@ function collectDashboardAlertItems(state: ManagerSnapshot): Array<{
 
 const syncingMsgIds = new Set<string>();
 
-const THEME_STORAGE_KEY = "maam_theme_mode";
+const THEME_STORAGE_KEY = "marcellaveil_theme_mode";
 const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 let themeMode: ThemeMode = loadSavedThemeMode();
 let nativeLanguageUpdate = Promise.resolve();
@@ -3001,7 +3009,7 @@ function loadSavedThemeMode(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return "system";
+  return "dark";
 }
 
 function effectiveTheme(): "light" | "dark" {
@@ -18597,7 +18605,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
         <button id="mobile-chat-multiselect-btn" class="ghost-icon-btn ${chatMultiSelectMode ? "active" : ""}" type="button" title="${tHtml("多选管理")}" aria-label="${tHtml("多选管理")}">${ICON_MULTI_SELECT}</button>
         <button id="mobile-account-groups-btn" class="ghost-icon-btn ${effectiveGroupFilter !== ACCOUNT_GROUP_ALL ? "active" : ""}" data-open-account-groups="${escapeHtml(effectiveFilter)}" type="button" title="${tHtml("账号分组管理")}" aria-label="${tHtml("账号分组管理")}">${ICON_ACCOUNT_GROUP}</button>
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
-        <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
+        <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
       </div>
     </div>
     <div class="mobile-search-bar wx-mob-search-bar">
@@ -18865,7 +18873,7 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
     <div class="mobile-im-header wx-mob-header">
       <div class="mobile-im-title">${tHtml("联系人")}</div>
       <div class="mobile-im-header-actions">
-        <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
+        <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
       </div>
     </div>
     <div class="mobile-search-bar wx-mob-search-bar">

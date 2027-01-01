@@ -21126,3 +21126,5 @@ html[data-theme="dark"] .pool-warn-hint {
 .advanced-settings > summary::after { content: "▸"; float: right; }
 .advanced-settings[open] > summary::after { content: "▾"; }
 .advanced-settings-body { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
+
+.mobile-add-account-btn { height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
