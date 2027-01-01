@@ -2737,7 +2737,6 @@ const ICON_BOLT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
 const ICON_SORT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M10 18h4"/></svg>`;
 const ICON_GROUP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="3"/><path d="M6.8 20v-1.6A4.6 4.6 0 0 1 11.4 13.8h1.2a4.6 4.6 0 0 1 4.6 4.6V20"/><circle cx="5.2" cy="10" r="2.2"/><path d="M2 19.5v-.9a3.2 3.2 0 0 1 2.7-3.15"/><circle cx="18.8" cy="10" r="2.2"/><path d="M22 19.5v-.9a3.2 3.2 0 0 0-2.7-3.15"/></svg>`;
 const ICON_ACCOUNT_GROUP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
-const ICON_MULTI_SELECT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 2.8 2.8L16.5 9"/></svg>`;
 const ICON_MEGAPHONE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`;
 const ICON_PIN = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="15" x2="9" y1="10" y2="10"/></svg>`;
 const ICON_SYNC = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`;
@@ -2757,7 +2756,7 @@ const ICON_PANEL_RIGHT_OPEN = `<svg width="15" height="15" viewBox="0 0 24 24" f
 const ICON_PANEL_RIGHT_CLOSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="10 9 13 12 10 15"/></svg>`;
 const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`;
 const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
-const PROJECT_GITHUB_URL = "https://github.com/ldjx7/multi-agent-account-manager";
+const PROJECT_GITHUB_URL = "https://github.com/MarcellaVeil/MarcellaVeil";
 const ICON_GITHUB = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>`;
 const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
 const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
@@ -7318,7 +7317,7 @@ function bindInlineProxySponsorRoots(): void {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="MarcellaVeil" role="img"><rect x="4" y="4" width="504" height="504" rx="112" fill="#0B1220"/><rect x="172" y="128" width="276" height="192" rx="34" fill="#10B981"/><rect x="150" y="158" width="276" height="192" rx="34" fill="#2563EB"/><rect x="128" y="188" width="276" height="192" rx="34" fill="#F8FAFC"/><text x="266" y="330" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="700" fill="#0B1220" text-anchor="middle">M</text><rect x="206" y="350" width="120" height="13" rx="6.5" fill="#10B981"/></svg>`;
+  return `<img class="${className}" src="/marcellaveil-logo.png" alt="MarcellaVeil" />`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
@@ -13662,7 +13661,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="appearance-sub">Kunci aplikasi (PIN) — opsional, default mati. Buat PIN-mu sendiri; layar kunci muncul saat aplikasi dibuka.</div>
           </div>
         </div>
-        <label class="setting-row" for="mv-pin-new">
+        <label class="setting-row setting-row-stack" for="mv-pin-new">
           <span class="setting-label">PIN baru (4-12 angka)</span>
           <input id="mv-pin-new" class="modal-input" type="password" inputmode="numeric" maxlength="12" placeholder="${mvPinEnabled() ? "PIN aktif — isi untuk mengganti" : "Belum aktif"}" autocomplete="off" />
         </label>
@@ -13691,7 +13690,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="appearance-sub">${tHtml("社交指纹容器右键翻译时使用的引擎与目标语言；选协议翻译可指定 Muse（独立旁聊）、Hark、Cue、小豆、Dot 及 API/CLI 成员多号轮询。")}</div>
           </div>
         </div>
-        <label class="setting-row" for="modal-translation-engine">
+        <label class="setting-row setting-row-stack" for="modal-translation-engine">
           <span class="setting-label">${tHtml("翻译引擎")}</span>
           <select id="modal-translation-engine" class="modal-input setting-select" ${saving ? "disabled" : ""}>
             <option value="free" ${modal.translationEngine === "free" ? "selected" : ""}>${tHtml("免费翻译（免配置）")}</option>
@@ -13699,37 +13698,33 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <option value="brain" ${modal.translationEngine === "brain" ? "selected" : ""}>${tHtml("本机内置大脑 / API")}</option>
           </select>
         </label>
-        <label class="setting-row" for="modal-translation-lang">
+        <label class="setting-row setting-row-stack" for="modal-translation-lang">
           <span class="setting-label">${tHtml("接收消息默认译为")}</span>
           <select id="modal-translation-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
-            <option value="zh-CN" ${modal.translationTargetLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
-            <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>English (en)</option>
-            <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-            <option value="ko" ${modal.translationTargetLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-            <option value="es" ${modal.translationTargetLang === "es" ? "selected" : ""}>Español (es)</option>
+            <option value="id" ${modal.translationTargetLang === "id" ? "selected" : ""}>Bahasa Indonesia</option>
+            <option value="en" ${modal.translationTargetLang === "en" ? "selected" : ""}>Inggris (en)</option>
+            <option value="ja" ${modal.translationTargetLang === "ja" ? "selected" : ""}>Jepang (ja)</option>
+            <option value="ko" ${modal.translationTargetLang === "ko" ? "selected" : ""}>Korea (ko)</option>
+            <option value="es" ${modal.translationTargetLang === "es" ? "selected" : ""}>Spanyol (es)</option>
           </select>
         </label>
-        <label class="setting-row" for="modal-translation-secondary-lang">
+        <label class="setting-row setting-row-stack" for="modal-translation-secondary-lang">
           <span class="setting-label">${tHtml("已是默认语言时互译为（含输入框）")}</span>
           <select id="modal-translation-secondary-lang" class="modal-input setting-select" ${saving ? "disabled" : ""}>
-            <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>English (en)</option>
-            <option value="zh-CN" ${modal.translationSecondaryLang === "zh-CN" ? "selected" : ""}>简体中文 (zh-CN)</option>
-            <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>日本語 (ja)</option>
-            <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>한국어 (ko)</option>
-            <option value="es" ${modal.translationSecondaryLang === "es" ? "selected" : ""}>Español (es)</option>
+            <option value="en" ${modal.translationSecondaryLang === "en" ? "selected" : ""}>Inggris (en)</option>
+            <option value="id" ${modal.translationSecondaryLang === "id" ? "selected" : ""}>Bahasa Indonesia</option>
+            <option value="ja" ${modal.translationSecondaryLang === "ja" ? "selected" : ""}>Jepang (ja)</option>
+            <option value="ko" ${modal.translationSecondaryLang === "ko" ? "selected" : ""}>Korea (ko)</option>
+            <option value="es" ${modal.translationSecondaryLang === "es" ? "selected" : ""}>Spanyol (es)</option>
           </select>
         </label>
         ${(() => {
           if (modal.translationEngine !== "muse_side_chat") return "";
           const selectedUuids = modal.translationMuseUuids;
-          const protoProviders = new Set(["muse", "hark", "cue", "xiaodou", "dot", "gemini"]);
+          const protoProviders = new Set(["muse", "dot"]);
           const providerTagMap: Record<string, string> = {
             muse: "Muse",
-            hark: "Hark",
-            cue: "Cue",
-            xiaodou: "Doubao",
             dot: "ChatGPT",
-            gemini: "Gemini",
           };
           const items: Array<{ id: string; tag: string; label: string }> = [];
           for (const a of state.accounts) {
@@ -18243,7 +18238,16 @@ function renderConflictsHtml(state: ManagerSnapshot): string {
 
 function renderMobileQuickMenu(state: ManagerSnapshot): string {
   if (!mobileQuickMenuOpen) return "";
-  const enabledProviders = state.providers.filter((p) => p.enabled);
+  const popularIds = ["muse", "dot"];
+  const enabledProviders = [
+    ...popularIds
+      .map((id) => state.providers.find((p) => p.id === id && p.enabled))
+      .filter((p): p is ProviderInfo => Boolean(p)),
+    ...state.providers.filter((p) => p.enabled && p.isCustom),
+  ];
+  const presetNames = ["Claude", "Gemini", "Grok", "Flow", "Qwen"].filter(
+    (name) => !state.providers.some((p) => p.isCustom && localizeProviderShortName(p) === name)
+  );
   return `
     <div id="mobile-quick-backdrop" class="mobile-quick-backdrop"></div>
     <div class="mobile-quick-menu" role="menu">
@@ -18254,8 +18258,12 @@ function renderMobileQuickMenu(state: ManagerSnapshot): string {
           return `<button class="mobile-quick-item ${unsupported ? "is-unsupported" : ""}" data-quick-add-provider="${escapeHtml(p.id)}" ${unsupported ? `title="${tHtml("暂未支持")}" disabled aria-disabled="true"` : ""} type="button">${renderProviderLogo(p, "mobile-quick-logo")}<span>${tHtml("新增 {0} 账号", escapeHtml(localizeProviderShortName(p)))}</span></button>`;
         })
         .join("")}
-      <button class="mobile-quick-item" data-quick-action="external" type="button">${ICON_USER_PLUS}<span>${tHtml("API / CLI 成员")}</span></button>
-      <button class="mobile-quick-item" data-quick-action="sync" type="button">${ICON_SYNC}<span>${tHtml("多端加密同步")}</span></button>
+      ${presetNames
+        .map(
+          (name) =>
+            `<button class="mobile-quick-item" data-quick-preset="${escapeHtml(name)}" type="button"><span class="mobile-quick-logo" style="display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:${customProviderBadgeColor(name)};color:#fff;font-weight:700">${escapeHtml(name[0])}</span><span>Tambah akun ${escapeHtml(name)}</span></button>`
+        )
+        .join("")}
     </div>
   `;
 }
@@ -18608,9 +18616,6 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
     <div class="mobile-im-header wx-mob-header">
       <div class="mobile-im-title">${tHtml("叠号")}</div>
       <div class="mobile-im-header-actions">
-        ${renderAnnouncementsTopbarBtn(true)}
-        <button id="mobile-chat-multiselect-btn" class="ghost-icon-btn ${chatMultiSelectMode ? "active" : ""}" type="button" title="${tHtml("多选管理")}" aria-label="${tHtml("多选管理")}">${ICON_MULTI_SELECT}</button>
-        <button id="mobile-account-groups-btn" class="ghost-icon-btn ${effectiveGroupFilter !== ACCOUNT_GROUP_ALL ? "active" : ""}" data-open-account-groups="${escapeHtml(effectiveFilter)}" type="button" title="${tHtml("账号分组管理")}" aria-label="${tHtml("账号分组管理")}">${ICON_ACCOUNT_GROUP}</button>
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
         <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
       </div>
@@ -18633,7 +18638,31 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
   const conflictsHtml = renderConflictsHtml(state);
   const query = mobileContactQuery.trim().toLowerCase();
   const forceExpand = query.length > 0;
-  const enabledProviders = state.providers.filter((p) => p.enabled);
+  const enabledProviders = [
+    ...["muse", "dot"]
+      .map((id) => state.providers.find((p) => p.id === id && p.enabled))
+      .filter((p): p is ProviderInfo => Boolean(p)),
+    ...state.providers.filter((p) => p.enabled && p.isCustom),
+  ];
+  const presetSectionNames = ["Claude", "Gemini", "Grok", "Flow", "Qwen"].filter(
+    (name) =>
+      !state.providers.some((p) => p.isCustom && localizeProviderShortName(p) === name) &&
+      (!query || name.toLowerCase().includes(query))
+  );
+  const presetSectionsHtml = presetSectionNames
+    .map(
+      (name) => `
+        <div class="qq-section">
+          <div class="qq-section-head">
+            <span class="qq-section-logo"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:${customProviderBadgeColor(name)};color:#fff;font-weight:700;font-size:12px">${escapeHtml(name[0])}</span></span>
+            <span class="qq-section-title">${escapeHtml(name)}</span>
+            <span class="qq-section-count">0</span>
+            <button class="qq-head-add-btn" data-quick-preset="${escapeHtml(name)}" type="button" title="Tambah akun ${escapeHtml(name)}" aria-label="Tambah akun ${escapeHtml(name)}">${ICON_PLUS}</button>
+          </div>
+          <div class="qq-section-body"><div class="qq-empty-hint">Belum ada akun. Ketuk + di kanan untuk menambah.</div></div>
+        </div>`
+    )
+    .join("");
 
   const filteredGroups = query
     ? state.groupChats.filter((g) => g.name.toLowerCase().includes(query))
@@ -18878,7 +18907,7 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${tHtml("联系人")}</div>
+      <div class="mobile-im-title">Akun</div>
       <div class="mobile-im-header-actions">
         <button id="mobile-quick-menu-btn" class="btn primary mobile-add-account-btn" type="button" title="Tambah Akun" aria-label="Tambah Akun">+ Tambah Akun</button>
       </div>
@@ -18894,7 +18923,8 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
       <div class="qq-group-list">
         ${groupsHtml}
         ${providerSectionsHtml}
-        ${extSectionHtml}
+        ${presetSectionsHtml}
+        ${extAgents.length > 0 ? extSectionHtml : ""}
       </div>
     </div>
   `;
@@ -18905,210 +18935,157 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
   const supportsPool = supportsAccountProxy(state.platform);
   const poolCount = (state.proxyPools ?? []).length;
   const extCount = (state.externalAgents ?? []).length;
+  const syncInd = getCloudSyncIndicator(state);
+  const brainSummary = getConfiguredLocalBrainSummary(state);
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${tHtml("我")}</div>
+      <div class="mobile-im-title">Saya</div>
     </div>
     <div class="mobile-im-scroll">
       <div class="me-scroll-content">
-        ${(() => {
-          const acct = state.cloudAccount;
-          const loggedIn = Boolean(acct?.loggedIn);
-          const acctName = acct?.username?.trim() || "";
-          const initial = acctName ? acctName[0].toUpperCase() : "D";
-          const isPro = isEffectiveAccountPro(state);
-          const showProUi = shouldShowProAccountUi(state);
-          const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
-          const expLabel = formatAccountExpiryLabel(expMs);
-          if (!loggedIn) {
-            // Kartu akun sinkronisasi pembuat asli disembunyikan: tidak ada servernya di versi MarcellaVeil.
-            return `
-              <div class="me-profile-card">
-                ${renderAppLogoSvg("me-profile-logo")}
-                <div class="me-profile-meta">
-                  <div class="me-profile-name">MarcellaVeil</div>
-                  <div class="me-profile-sub">${state.accounts.length} akun AI · ${state.groupChats.length} grup chat · tersimpan di perangkat ini</div>
-                </div>
-              </div>
-            `;
-          }
-          return `
-            <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
-              <div class="me-profile-avatar">${escapeHtml(initial)}</div>
-              <div class="me-profile-meta">
-                <div class="me-profile-title-row">
-                  <span class="me-profile-name">${escapeHtml(acctName)}</span>
-                  ${
-                    showProUi
-                      ? `<span class="account-pro-badge ${isPro ? "is-pro" : "is-free"}">${isPro ? "PRO" : tHtml("免费版")}</span>`
-                      : ""
-                  }
-                </div>
-                <div class="me-profile-sub">${
-                  showProUi && isPro && expLabel
-                    ? tHtml("Pro 到期：{0} · {1} 个 AI 账号", expLabel, state.accounts.length)
-                    : tHtml("{0} · {1} 个账号 · {2} 个群聊", acct?.isOfficial ? t("官方服务") : t("自建服务"), state.accounts.length, state.groupChats.length)
-                }</div>
-              </div>
-              <span class="me-cell-arrow">›</span>
-            </button>
-          `;
-        })()}
+        <div class="me-profile-card">
+          ${renderAppLogoSvg("me-profile-logo")}
+          <div class="me-profile-meta">
+            <div class="me-profile-name">MarcellaVeil</div>
+            <div class="me-profile-sub">${state.accounts.length} akun AI · ${state.groupChats.length} grup chat · tersimpan di perangkat ini</div>
+          </div>
+        </div>
 
-        ${renderMobileMineSponsorZone()}
-
-        <div class="me-section-title">${tHtml("账号与协作")}</div>
         <div class="me-section">
           <button id="open-dashboard-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_DASHBOARD}</span>
             <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("额度与登录态看板")}</span>
-              <span class="me-cell-sub">${tHtml("剩余额度、Cookie 有效期总览与一键切换")}</span>
+              <span class="me-cell-label">Kuota &amp; Akun</span>
+              <span class="me-cell-sub">Lihat sisa kuota dan pindah ke akun paling lega</span>
             </span>
-            ${collectDashboardAlertItems(state).length > 0 ? `<span class="me-update-badge">${tHtml("{0} 提醒", collectDashboardAlertItems(state).length)}</span>` : ""}
-            <span class="me-cell-arrow">›</span>
-          </button>
-          ${pluginsBridge ? `<button id="open-plugins-btn" class="me-cell" type="button"><span class="me-cell-icon">🧩</span><span class="me-cell-main"><span class="me-cell-label">${tHtml("AI 平台插件")}</span><span class="me-cell-sub">${tHtml("安装或管理第三方 AI 平台扩展")}</span></span><span class="me-cell-arrow">›</span></button>` : ""}
-          <button id="open-custom-provider-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_PLUS}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("自定义隔离网页站点")}</span>
-              <span class="me-cell-sub">${tHtml("添加 ChatGPT / Claude / Gemini 或任意 AI 网站")}</span>
-            </span>
-            <span class="me-cell-val">${(state.customProviders ?? []).length}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="open-notes-mobile-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_NOTEBOOK_SM}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("全局笔记本")}</span>
-              <span class="me-cell-sub">${tHtml("Markdown 备忘、AI 回复摘录与云同步")}</span>
-            </span>
-            <span class="me-cell-val">${(state.notes ?? []).length}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="open-prompt-templates-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_TEMPLATE}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("Prompt 快捷指令模板")}</span>
-              <span class="me-cell-sub">${tHtml("在对话输入 / 快速调用常用提示词")}</span>
-            </span>
-            <span class="me-cell-val">${(state.promptTemplates ?? []).length}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="sync-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_SYNC}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("多端加密同步")}</span>
-              <span class="me-cell-sub">${(() => {
-                const syncInd = getCloudSyncIndicator(state);
-                return syncInd
-                  ? escapeHtml(syncInd.subtitle)
-                  : tHtml("自建实时同步 / WebDAV / 局域网");
-              })()}</span>
-            </span>
-            ${(() => {
-              const syncInd = getCloudSyncIndicator(state);
-              return syncInd
-                ? `<span class="self-hosted-badge ${syncInd.badgeClass}">${escapeHtml(syncInd.badgeText)}</span>`
-                : "";
-            })()}
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="open-brain-mobile-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_BRAIN}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("本机内置大脑")}</span>
-              <span class="me-cell-sub">${(() => {
-                const summary = getConfiguredLocalBrainSummary(state);
-                return summary
-                  ? escapeHtml(summary)
-                  : tHtml("仅当前手机生效，不覆盖电脑端大脑");
-              })()}</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="manage-external-agents-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_USER_PLUS}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("API / CLI 外部成员")}</span>
-              <span class="me-cell-sub">${tHtml("OpenAI 兼容接口成员管理")}</span>
-            </span>
-            <span class="me-cell-val">${extCount}</span>
+            ${collectDashboardAlertItems(state).length > 0 ? `<span class="me-update-badge">${collectDashboardAlertItems(state).length} peringatan</span>` : ""}
             <span class="me-cell-arrow">›</span>
           </button>
           <button id="create-group-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_GROUP}</span>
             <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("发起多账号群聊")}</span>
-              <span class="me-cell-sub">${tHtml("多模型并行 / 评审 / A2A 接力")}</span>
+              <span class="me-cell-label">Diskusi Bareng</span>
+              <span class="me-cell-sub">Chat bareng beberapa akun AI sekaligus</span>
             </span>
+            <span class="me-cell-val">${state.groupChats.length}</span>
             <span class="me-cell-arrow">›</span>
           </button>
-          <button class="me-cell" type="button" data-open-broadcast-settings>
-            <span class="me-cell-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span>
+          <button id="open-notes-mobile-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_NOTEBOOK_SM}</span>
             <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("一键群发")}</span>
-              <span class="me-cell-sub">${tHtml("同时向指定渠道已登录账号发送消息")}</span>
+              <span class="me-cell-label">Catatan</span>
+              <span class="me-cell-sub">Catatan dan cuplikan jawaban AI</span>
             </span>
-            <span class="me-cell-val">${state.accounts.filter((a) => BROADCAST_PROTOCOL_PROVIDERS.includes(a.providerId) && a.authState === "authenticated").length}</span>
+            <span class="me-cell-val">${(state.notes ?? []).length}</span>
             <span class="me-cell-arrow">›</span>
           </button>
-          ${
-            supportsPool
-              ? `
-                <button id="proxy-pool-btn" class="me-cell" type="button">
-                  <span class="me-cell-icon">${ICON_PROXY_STATUS}</span>
-                  <span class="me-cell-main">
-                    <span class="me-cell-label">${tHtml("代理池管理")}</span>
-                    <span class="me-cell-sub">${tHtml("为协议请求与账号分配代理池")}</span>
-                  </span>
-                  <span class="me-cell-val">${poolCount}</span>
-                  <span class="me-cell-arrow">›</span>
-                </button>
-              `
-              : ""
-          }
-        </div>
-
-        ${renderMobileWelfareEntry()}
-
-        <div class="me-section-title">${tHtml("偏好与系统")}</div>
-        <div class="me-section">
+          <button id="me-security-btn" class="me-cell" type="button">
+            <span class="me-cell-icon me-security-icon">🔒</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">Keamanan</span>
+              <span class="me-cell-sub">Kunci PIN aplikasi (opsional, kamu yang mengatur)</span>
+            </span>
+            <span class="me-cell-arrow">›</span>
+          </button>
           <button id="settings-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_SETTINGS}</span>
             <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("应用设置")}</span>
-              <span class="me-cell-sub">${supportsPool ? t("自动审批 · 协议直连 · 代理池") : t("自动审批 · 协议直连")}</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="theme-toggle-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${themeIcon(themeMode)}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("外观主题")}</span>
-            </span>
-            <span class="me-cell-val">${themeLabel(themeMode)}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="check-update-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_UPDATE}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("检查更新")}</span>
-            </span>
-            ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="github-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_GITHUB}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">GitHub</span>
-              <span class="me-cell-sub">github.com/ldjx7/multi-agent-account-manager</span>
+              <span class="me-cell-label">Pengaturan</span>
+              <span class="me-cell-sub">Bahasa, tampilan, dan lainnya</span>
             </span>
             <span class="me-cell-arrow">›</span>
           </button>
         </div>
+
+        <details class="me-advanced">
+          <summary>Pengaturan Lanjutan</summary>
+          ${renderMobileMineSponsorZone()}
+          ${renderMobileWelfareEntry()}
+          <div class="me-section">
+            <button id="open-custom-provider-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_PLUS}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Situs AI lain</span>
+                <span class="me-cell-sub">Tambah situs AI terisolasi selain yang populer</span>
+              </span>
+              <span class="me-cell-val">${(state.customProviders ?? []).length}</span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="open-prompt-templates-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_TEMPLATE}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Shortcut prompt</span>
+                <span class="me-cell-sub">Ketik / di chat untuk memakai prompt tersimpan</span>
+              </span>
+              <span class="me-cell-val">${(state.promptTemplates ?? []).length}</span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="sync-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_SYNC}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Sinkronisasi terenkripsi</span>
+                <span class="me-cell-sub">${syncInd ? escapeHtml(syncInd.subtitle) : "Mandiri / WebDAV / LAN"}</span>
+              </span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="open-brain-mobile-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_BRAIN}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Brain Bawaan Lokal</span>
+                <span class="me-cell-sub">${brainSummary ? escapeHtml(brainSummary) : "Khusus seluler; tidak menimpa brain desktop"}</span>
+              </span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="manage-external-agents-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_USER_PLUS}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Agen API / CLI</span>
+                <span class="me-cell-sub">Kelola agen yang kompatibel dengan OpenAI</span>
+              </span>
+              <span class="me-cell-val">${extCount}</span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button class="me-cell" type="button" data-open-broadcast-settings>
+              <span class="me-cell-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Broadcast 1 Klik</span>
+                <span class="me-cell-sub">Kirim pesan ke semua akun yang masuk di sebuah channel</span>
+              </span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            ${supportsPool ? `
+            <button id="proxy-pool-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_PROXY_STATUS}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">Pool proxy</span>
+                <span class="me-cell-sub">Tetapkan pool ke koneksi langsung dan akun</span>
+              </span>
+              <span class="me-cell-val">${poolCount}</span>
+              <span class="me-cell-arrow">›</span>
+            </button>` : ""}
+            <button id="theme-toggle-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${themeIcon(themeMode)}</span>
+              <span class="me-cell-main"><span class="me-cell-label">Tampilan</span></span>
+              <span class="me-cell-val">${themeLabel(themeMode)}</span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="check-update-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_UPDATE}</span>
+              <span class="me-cell-main"><span class="me-cell-label">Periksa pembaruan</span></span>
+              ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
+              <span class="me-cell-arrow">›</span>
+            </button>
+            <button id="github-btn" class="me-cell" type="button">
+              <span class="me-cell-icon">${ICON_GITHUB}</span>
+              <span class="me-cell-main">
+                <span class="me-cell-label">GitHub</span>
+                <span class="me-cell-sub">github.com/MarcellaVeil/MarcellaVeil</span>
+              </span>
+              <span class="me-cell-arrow">›</span>
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   `;
@@ -24080,6 +24057,16 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     });
   });
 
+  document.querySelectorAll<HTMLElement>("[data-quick-preset]").forEach((btn) => {
+    btn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
+      const presetName = btn.dataset.quickPreset;
+      mobileQuickMenuOpen = false;
+      if (!presetName) return;
+      await openCustomProviderModal(presetName);
+    });
+  });
+
   document.querySelectorAll<HTMLElement>("[data-quick-action]").forEach((btn) => {
     btn.addEventListener("click", async (ev) => {
       ev.stopPropagation();
@@ -27758,7 +27745,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       imWechatQrStatus: null,
       imWechatQrPolling: false,
       translationEngine: state.settings.translationEngine || "free",
-      translationTargetLang: state.settings.translationTargetLang || "zh-CN",
+      translationTargetLang: !state.settings.translationTargetLang || state.settings.translationTargetLang === "zh-CN" ? "id" : state.settings.translationTargetLang,
       translationSecondaryLang: state.settings.translationSecondaryLang || "en",
       translationMuseUuids: [...(state.settings.translationMuseUuids ?? [])],
       broadcastChannel: (() => {
@@ -27905,6 +27892,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   }
 
   document.querySelector("#settings-btn")?.addEventListener("click", () => {
+    void openSettingsModal();
+  });
+  document.querySelector("#me-security-btn")?.addEventListener("click", () => {
     void openSettingsModal();
   });
   document.querySelectorAll<HTMLElement>("[data-open-im-settings]").forEach((btn) => {

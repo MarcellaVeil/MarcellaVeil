@@ -41,10 +41,10 @@ jobs:
             adb exec-out screencap -p > screenshot-01-splash-booting.png || true
             sleep 18
             adb exec-out screencap -p > screenshot-02-utama-pesan.png || true
-            adb shell input tap 985 175 || true
+            adb shell input tap 900 175 || true
             sleep 4
             adb exec-out screencap -p > screenshot-03-menu-tambah.png || true
-            adb shell input tap 400 2020 || true
+            adb shell input tap 400 1420 || true
             sleep 4
             adb exec-out screencap -p > screenshot-03b-formulir-tambah-akun.png || true
             adb shell input keyevent 4 || true
@@ -57,12 +57,16 @@ jobs:
             adb shell input tap 900 2220 || true
             sleep 4
             adb exec-out screencap -p > screenshot-05-me-saya.png || true
-            adb shell input swipe 540 1800 540 700 400 || true
+            adb shell input swipe 540 1800 540 900 400 || true
             sleep 2
             adb exec-out screencap -p > screenshot-06-me-bawah.png || true
-            adb shell input tap 540 1500 || true
+            adb shell input swipe 540 900 540 1800 400 || true
+            sleep 2
+            adb shell input tap 540 1270 || true
             sleep 4
             adb exec-out screencap -p > screenshot-07-pengaturan.png || true
+            adb shell input swipe 540 1700 540 800 400 || true
+            sleep 2
             adb exec-out screencap -p > screenshot-08-pengaturan-bahasa.png || true
             adb shell dumpsys window windows | grep -i mCurrentFocus || true
             ls -lh screenshot-*.png || true

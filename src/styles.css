@@ -21128,3 +21128,23 @@ html[data-theme="dark"] .pool-warn-hint {
 .advanced-settings-body { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
 
 .mobile-add-account-btn { height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+
+/* Audit v2.1: header ringkas, kontras tema gelap, layout pengaturan, Saya sederhana */
+.wx-mobile .wx-mob-header { gap: 8px; padding: 0 12px; box-sizing: border-box; }
+.mobile-im-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-im-header-actions { flex-shrink: 0; margin-left: auto; }
+.mobile-add-account-btn { flex-shrink: 0; }
+:root[data-theme="dark"] .modal-input { background: #1a2233; color: var(--text-main); }
+:root[data-theme="dark"] .modal-input:focus { background: #202a3f; }
+:root[data-theme="dark"] .modal-input option { background: #1a2233; color: var(--text-main); }
+:root[data-theme="dark"] .appearance-seg-btn.active { background: var(--primary); color: #ffffff; border-color: transparent; }
+.setting-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.setting-row-stack .setting-label { flex: none; }
+.setting-row-stack .modal-input, .setting-row-stack .setting-select { width: 100%; max-width: 100%; box-sizing: border-box; }
+.me-advanced { margin-top: 14px; }
+.me-advanced > summary { cursor: pointer; list-style: none; padding: 14px 16px; font-size: 15px; font-weight: 650; color: var(--text-main); background: var(--lg-mob-card-bg, var(--list-bg)); border: 1px solid var(--glass-border, var(--border)); border-radius: 14px; }
+.me-advanced > summary::-webkit-details-marker { display: none; }
+.me-advanced > summary::after { content: "▸"; float: right; color: var(--text-sub); }
+.me-advanced[open] > summary::after { content: "▾"; }
+.me-advanced .me-section { margin-top: 10px; }
+.me-security-icon { font-size: 18px; line-height: 1; }
