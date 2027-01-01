@@ -25,8 +25,30 @@ jobs:
       CARGO_PROFILE_RELEASE_LTO: thin
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
       CARGO_PROFILE_RELEASE_STRIP: "true"
-      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
+      # Konteks secrets TIDAK tersedia di jobs.<id>.env, jadi deteksi
+      # dilakukan di step ini: secret dipetakan ke env step, dicek di
+      # shell (hanya boolean, nilai tidak pernah dicetak), hasilnya
+      # ditulis ke output untuk dipakai step tanda tangan & publish.
+      - name: Deteksi secret tanda tangan resmi
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          has=true
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -n "${!name}" ]; then
+              echo "$name: ada"
+            else
+              echo "$name: TIDAK ADA"
+              has=false
+            fi
+          done
+          echo "has_signing=$has" >> "$GITHUB_OUTPUT"
+          echo "has_signing=$has"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -132,6 +154,7 @@ jobs:
       - name: Build release APK (optimized) (community)
         env:
           DIEHAO_EDITION: community
+          HAS_KEYSTORE: ${{ steps.signing.outputs.has_signing }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -194,7 +217,7 @@ jobs:
           path: marcellaveil.apk
           if-no-files-found: error
       - name: Publish APK resmi ke GitHub Release
-        if: env.HAS_KEYSTORE == 'true'
+        if: steps.signing.outputs.has_signing == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
