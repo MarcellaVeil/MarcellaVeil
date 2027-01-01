@@ -14922,7 +14922,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
               <button class="settings-tab-btn${isBatch ? " active" : ""}" type="button" data-add-mode="batch" ${saving ? "disabled" : ""}>${tHtml("批量导入 Cookie")}</button>
             </div>
           ` : ""}
-          ${!isBatch ? `<input id="modal-alias-input" class="modal-input" maxlength="60" placeholder="${aliasPlaceholder}" aria-label="${tHtml("备注名称")}" value="${escapeHtml(modal.draft)}" ${saving ? "disabled" : ""} />` : ""}
+          ${!isBatch ? `<label class="modal-desc" for="modal-alias-input">${tHtml("显示名称")}</label><input id="modal-alias-input" class="modal-input" maxlength="60" placeholder="${aliasPlaceholder}" aria-label="${tHtml("备注名称")}" value="${escapeHtml(modal.draft)}" ${saving ? "disabled" : ""} />` : ""}
+          ${creating && !isBatch ? `<details class="advanced-settings"><summary>${tHtml("高级设置（可选）")}</summary><div class="advanced-settings-body">` : ""}
           <label class="modal-desc" for="modal-group-input">${isBatch ? tHtml("批量默认分组（可选）") : tHtml("账号分组（可选，留空为未分组）")}</label>
           <input id="modal-group-input" class="modal-input" maxlength="32" list="modal-group-datalist" placeholder="${tHtml("例如：主力号、工作、客户 A")}" value="${escapeHtml(modal.groupDraft ?? "")}" autocomplete="off" ${saving ? "disabled" : ""} />
           <datalist id="modal-group-datalist">${collectAllAccountGroupNames(state).map((g) => `<option value="${escapeHtml(g)}"></option>`).join("")}</datalist>
@@ -15104,6 +15105,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           `}
           ${pluginsBridge && !creating && currentAcc && !isMobilePlatform(state.platform) ? pluginsBridge.renderPluginFingerprintSection(targetProvider, saving) : ""}
           ${pluginsBridge ? pluginsBridge.renderPluginAccountSettingsSection({ targetProvider, saving, loading: Boolean(modal.pluginSettingsLoading), values: modal.pluginSettingsDraft ?? {}, secretConfigured: modal.pluginSecretConfigured ?? [], clearSecrets: modal.pluginClearSecrets ?? [], dynamicOptions: modal.pluginDynamicOptions, isMobile: isMobilePlatform(state.platform) }) : ""}
+          ${creating && !isBatch ? `</div></details>` : ""}
           ${modal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(modal.error))}</div>` : ""}
           <div class="modal-footer">
             ${!creating && currentAcc ? `<div class="modal-footer-left"><button id="modal-clear-data-btn" class="btn danger-outline" type="button" ${saving ? "disabled" : ""}>${modal.confirmClear ? t("确认清空？") : t("清空登录缓存")}</button><button class="btn danger-outline" data-provider-id="${escapeHtml(currentAcc.providerId)}" data-remove-uuid="${escapeHtml(currentAcc.uuid)}" type="button" ${saving ? "disabled" : ""}>${tHtml("移除账号")}</button></div>` : ""}

@@ -21118,3 +21118,11 @@ html[data-theme="dark"] .pool-warn-hint {
   color: #93c5fd;
   background: rgba(59, 130, 246, 0.2);
 }
+
+/* Pengaturan lanjutan formulir akun (tertutup secara default) */
+.advanced-settings { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.advanced-settings > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-sub); list-style: none; }
+.advanced-settings > summary::-webkit-details-marker { display: none; }
+.advanced-settings > summary::after { content: "▸"; float: right; }
+.advanced-settings[open] > summary::after { content: "▾"; }
+.advanced-settings-body { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }

@@ -1,4 +1,5 @@
 export const english: Record<string, string> = {
+  "高级设置（可选）": "Advanced settings (optional)",
   "界面语言": "Language",
   "跟随系统": "System default",
   "纽约": "New York",

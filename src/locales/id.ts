@@ -1,4 +1,5 @@
 export const indonesian: Record<string, string> = {
+  "高级设置（可选）": "Pengaturan lanjutan (opsional)",
   "界面语言": "Bahasa antarmuka",
   "跟随系统": "Ikuti sistem",
   "纽约": "New York",
