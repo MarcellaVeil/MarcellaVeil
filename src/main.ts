@@ -2733,9 +2733,8 @@ const CUSTOM_SITE_PRESETS: Array<{ name: string; shortName: string; entryUrl: st
   { name: "Claude", shortName: "Claude", entryUrl: "https://claude.ai/", allowedHosts: "accounts.google.com" },
   { name: "Gemini", shortName: "Gemini", entryUrl: "https://gemini.google.com/", allowedHosts: "accounts.google.com" },
   { name: "Grok", shortName: "Grok", entryUrl: "https://grok.com/", allowedHosts: "x.ai, accounts.x.ai" },
-  { name: "DeepSeek", shortName: "DeepSeek", entryUrl: "https://chat.deepseek.com/", allowedHosts: "" },
+  { name: "Flow", shortName: "Flow", entryUrl: "https://labs.google/flow", allowedHosts: "labs.google, accounts.google.com" },
   { name: "Qwen", shortName: "Qwen", entryUrl: "https://chat.qwen.ai/", allowedHosts: "" },
-  { name: "Kimi", shortName: "Kimi", entryUrl: "https://kimi.moonshot.cn/", allowedHosts: "kimi.com" },
 ];
 
 function customProviderBadgeColor(providerId: string): string {
