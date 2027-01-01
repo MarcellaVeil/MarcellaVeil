@@ -1,0 +1,79 @@
+name: Emulator Screenshot MarcellaVeil
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build APK MarcellaVeil"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    name: Android Emulator Screenshots
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download APK v2 from Release
+        run: |
+          curl -fL -o marcellaveil.apk https://github.com/MarcellaVeil/MarcellaVeil/releases/download/apk-debug-v2/marcellaveil.apk
+          ls -lh marcellaveil.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run emulator, install APK, screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r marcellaveil.apk || adb install --abi arm64-v8a -r marcellaveil.apk || true
+            adb shell wm size || true
+            adb shell monkey -p com.marcellaveil.app -c android.intent.category.LAUNCHER 1 || adb shell am start -n com.marcellaveil.app/.MainActivity || true
+            sleep 2
+            adb exec-out screencap -p > screenshot-01-splash-booting.png || true
+            sleep 18
+            adb exec-out screencap -p > screenshot-02-utama-pesan.png || true
+            adb shell input tap 985 175 || true
+            sleep 4
+            adb exec-out screencap -p > screenshot-03-tambah-akun.png || true
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb shell input tap 540 2220 || true
+            sleep 4
+            adb exec-out screencap -p > screenshot-04-kontak-platform.png || true
+            adb shell input tap 900 2220 || true
+            sleep 4
+            adb exec-out screencap -p > screenshot-05-me-saya.png || true
+            adb shell input swipe 540 1800 540 700 400 || true
+            sleep 2
+            adb exec-out screencap -p > screenshot-06-me-bawah.png || true
+            adb shell input tap 540 1500 || true
+            sleep 4
+            adb exec-out screencap -p > screenshot-07-pengaturan.png || true
+            adb shell input tap 700 700 || true
+            sleep 3
+            adb exec-out screencap -p > screenshot-08-pengaturan-bahasa.png || true
+            adb shell dumpsys window windows | grep -i mCurrentFocus || true
+            ls -lh screenshot-*.png || true
+      - name: Upload screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-screenshots
+          path: screenshot-*.png
+          if-no-files-found: warn
+      - name: Attach screenshots to Release v2
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-debug-v2
+          files: screenshot-*.png
+          fail_on_unmatched_files: false
