@@ -1,0 +1,168 @@
+name: QA Emulator MarcellaVeil
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  qa:
+    name: QA Fitur Emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Download APK (v1.0.0 bila ada, selain itu v2.1)
+        run: |
+          if curl -fsL -o marcellaveil.apk https://github.com/MarcellaVeil/MarcellaVeil/releases/download/v1.0.0/marcellaveil.apk; then
+            echo "APK_SOURCE=v1.0.0" >> "$GITHUB_ENV"
+          else
+            curl -fL -o marcellaveil.apk https://github.com/MarcellaVeil/MarcellaVeil/releases/download/apk-debug-v2/marcellaveil.apk
+            echo "APK_SOURCE=apk-debug-v2" >> "$GITHUB_ENV"
+          fi
+          ls -lh marcellaveil.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tulis skrip QA
+        run: |
+          cat > qa.py <<'PYEOF'
+          import subprocess, time, re, os, sys
+          os.makedirs("qa", exist_ok=True)
+          log = open("qa/log.txt", "w")
+          def sh(*a):
+              return subprocess.run(a, capture_output=True, text=True)
+          def note(m):
+              print(m, flush=True); log.write(m+"\n"); log.flush()
+          def shot(name):
+              time.sleep(1.5)
+              with open(f"qa/{name}.png","wb") as f:
+                  subprocess.run(["adb","exec-out","screencap","-p"], stdout=f)
+              dump(name)
+              note(f"SHOT {name}")
+          def dump(name):
+              sh("adb","shell","uiautomator","dump","/sdcard/w.xml")
+              r = sh("adb","exec-out","cat","/sdcard/w.xml")
+              open(f"qa/{name}.xml","w").write(r.stdout or "")
+              texts = re.findall(r'text="([^"]+)"', r.stdout or "")
+              open(f"qa/{name}.txt","w").write("\n".join(texts))
+          def nodes():
+              sh("adb","shell","uiautomator","dump","/sdcard/w.xml")
+              r = sh("adb","exec-out","cat","/sdcard/w.xml")
+              out=[]
+              for m in re.finditer(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', r.stdout or ""):
+                  t,x1,y1,x2,y2 = m.group(1),*map(int,m.groups()[1:])
+                  if t: out.append((t,(x1+x2)//2,(y1+y2)//2))
+              return out
+          def tap(x,y,label=""):
+              note(f"TAP {label} {x},{y}")
+              sh("adb","shell","input","tap",str(x),str(y)); time.sleep(2)
+          def tap_text(s, fallback=None, exact=False):
+              for t,x,y in nodes():
+                  if (t==s if exact else s.lower() in t.lower()):
+                      tap(x,y,f"text:{s}"); return True
+              note(f"TIDAK KETEMU teks: {s}")
+              if fallback: tap(fallback[0],fallback[1],f"fallback:{s}"); return True
+              return False
+          def swipe(x1,y1,x2,y2):
+              sh("adb","shell","input","swipe",str(x1),str(y1),str(x2),str(y2),"400"); time.sleep(1.5)
+          def back():
+              sh("adb","shell","input","keyevent","4"); time.sleep(1.5)
+          def launch():
+              sh("adb","shell","monkey","-p","com.marcellaveil.app","-c","android.intent.category.LAUNCHER","1")
+              time.sleep(3)
+
+          note("install")
+          r=sh("adb","install","-r","marcellaveil.apk")
+          note(r.stdout[-200:]+r.stderr[-200:])
+          launch(); shot("01-splash")
+          time.sleep(8); shot("02-utama")
+          # Tab platform
+          for i,name in enumerate(["Muse","ChatGPT","Claude","Gemini","Grok"]):
+              tap_text(name, exact=True); shot(f"03-tab-{name.lower()}")
+          swipe(900,380,200,380); shot("04-tab-geser-flow-qwen")
+          tap_text("Flow", exact=True); shot("05-tab-flow")
+          tap_text("Qwen", exact=True); shot("06-tab-qwen")
+          tap_text("Semua", fallback=(120,380), exact=True); shot("07-tab-semua")
+          # Terbaru + pencarian
+          tap_text("Terbaru", fallback=(640,175)); shot("08-terbaru")
+          back()
+          tap(540,265,"search"); time.sleep(1)
+          sh("adb","shell","input","text","tes"); time.sleep(2); shot("09-pencarian")
+          back(); back()
+          # Menu tambah + formulir
+          tap_text("+ Tambah Akun", fallback=(900,175)); shot("10-menu-tambah")
+          tap_text("Muse", exact=True); shot("11-formulir-muse")
+          tap_text("Pengaturan lanjutan"); shot("12-formulir-lanjutan-terbuka")
+          swipe(540,1200,540,500); shot("13-formulir-lanjutan-scroll")
+          tap(540,300,"ketuk-area-gelap"); shot("14-setelah-ketuk-luar")
+          # buka lagi, geser bawah menutup
+          tap_text("+ Tambah Akun", fallback=(900,175)); time.sleep(1)
+          tap_text("ChatGPT", exact=True); shot("15-formulir-chatgpt")
+          swipe(540,900,540,2100); shot("16-setelah-geser-bawah")
+          back(); back()
+          # Halaman Akun
+          tap_text("Akun", fallback=(540,2220), exact=True); shot("17-akun")
+          swipe(540,1800,540,700); shot("18-akun-scroll")
+          swipe(540,700,540,1800)
+          # Halaman Saya
+          tap_text("Saya", fallback=(900,2220), exact=True); shot("19-saya")
+          tap_text("Kuota"); shot("20-kuota-akun"); back()
+          tap_text("Diskusi Bareng"); shot("21-diskusi-bareng"); back()
+          tap_text("Catatan", exact=True); shot("22-catatan"); back()
+          tap_text("Keamanan"); shot("23-keamanan-pin")
+          # buat PIN 1234 bila kolom ada
+          tap(540,1050,"kolom-pin"); sh("adb","shell","input","text","1234"); time.sleep(1)
+          shot("24-pin-diisi")
+          tap_text("Simpan PIN"); shot("25-pin-tersimpan")
+          back(); back()
+          # kunci: force stop + launch
+          sh("adb","shell","am","force-stop","com.marcellaveil.app"); time.sleep(2)
+          launch(); time.sleep(5); shot("26-layar-kunci")
+          sh("adb","shell","input","text","1234"); time.sleep(1)
+          tap_text("Buka"); shot("27-setelah-buka-pin")
+          # Pengaturan
+          tap_text("Saya", fallback=(900,2220), exact=True)
+          tap_text("Pengaturan", exact=True); shot("28-pengaturan-umum")
+          tap_text("Tampilan", exact=True); shot("29-pengaturan-tampilan")
+          tap_text("AI"); shot("30-pengaturan-ai-sinkron")
+          swipe(540,1700,540,700); shot("31-pengaturan-scroll")
+          back(); back()
+          tap_text("Pengaturan Lanjutan"); shot("32-lanjutan-terbuka")
+          swipe(540,1800,540,700); shot("33-lanjutan-scroll")
+          # Chat grup baru
+          tap_text("Pesan", fallback=(180,2220), exact=True); shot("34-pesan")
+          tap_text("Obrolan grup baru"); shot("35-grup-baru")
+          back(); back()
+          note("SELESAI")
+          PYEOF
+          python3 -c "import ast; ast.parse(open('qa.py').read())"
+      - name: Run emulator QA
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 qa.py || true; ls -lh qa/ || true
+      - name: Upload QA artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qa-emulator
+          path: qa/
+          if-no-files-found: warn
+      - name: Attach QA to prerelease qa-100
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: qa-100
+          name: QA Emulator 1.0.0
+          prerelease: true
+          files: |
+            qa/*.png
+            qa/*.txt
+          fail_on_unmatched_files: false
