@@ -7737,7 +7737,7 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           const isPro = isEffectiveAccountPro(state);
           const showProUi = shouldShowProAccountUi(state);
           if (!loggedIn) {
-            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册叠号账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
+            return "";
           }
           return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理叠号账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${showProUi && isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
         })()}
@@ -18915,15 +18915,15 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           const expMs = acct?.planExpiresAtMs || proLicenseStatus?.expiresAtMs || 0;
           const expLabel = formatAccountExpiryLabel(expMs);
           if (!loggedIn) {
+            // Kartu akun sinkronisasi pembuat asli disembunyikan: tidak ada servernya di versi MarcellaVeil.
             return `
-              <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+              <div class="me-profile-card">
                 ${renderAppLogoSvg("me-profile-logo")}
                 <div class="me-profile-meta">
-                  <div class="me-profile-name">${tHtml("登录 / 注册叠号账号")}</div>
-                  <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
+                  <div class="me-profile-name">MarcellaVeil</div>
+                  <div class="me-profile-sub">${state.accounts.length} akun AI · ${state.groupChats.length} grup chat · tersimpan di perangkat ini</div>
                 </div>
-                <span class="me-login-cta">${tHtml("登录")}</span>
-              </button>
+              </div>
             `;
           }
           return `
