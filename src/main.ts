@@ -35425,6 +35425,24 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   document.querySelector("#settings-close-x-btn")?.addEventListener("click", handleCloseModalClick);
   document.querySelector("#sync-close-x-btn")?.addEventListener("click", handleCloseModalClick);
   document.querySelector("#proxy-pool-close-x-btn")?.addEventListener("click", handleCloseModalClick);
+  // Ketuk area gelap di luar kartu menutup bottom sheet/dialog
+  document.querySelector<HTMLElement>(".inline-modal")?.addEventListener("click", (ev) => {
+    if (ev.target === ev.currentTarget) void handleCloseModalClick();
+  });
+  // Geser ke bawah pada kartu (saat posisi scroll di atas) menutup bottom sheet
+  {
+    const card = document.querySelector<HTMLElement>(".inline-modal .modal-card");
+    let touchStartY: number | null = null;
+    card?.addEventListener("touchstart", (ev) => {
+      touchStartY = card.scrollTop <= 0 ? ev.touches[0].clientY : null;
+    }, { passive: true });
+    card?.addEventListener("touchend", (ev) => {
+      if (touchStartY === null) return;
+      const dy = ev.changedTouches[0].clientY - touchStartY;
+      touchStartY = null;
+      if (dy > 90 && card.scrollTop <= 0) void handleCloseModalClick();
+    }, { passive: true });
+  }
 
   document.querySelector("#modal-confirm-btn")?.addEventListener("click", async () => {
     const currentModal = modal;
