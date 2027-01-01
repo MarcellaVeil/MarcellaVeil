@@ -182,7 +182,21 @@ jobs:
             # Tanda tangan resmi: keystore dari secret Joni, file sementara di runner saja.
             KS_FILE="$RUNNER_TEMP/release.keystore"
             trap 'rm -f "$KS_FILE"' EXIT
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_FILE"
+            # Secret yang ditempel dari HP bisa mengandung spasi/baris baru:
+            # bersihkan semua whitespace dulu, nilai secret tidak pernah dicetak.
+            KS_B64_CLEAN=$(printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]')
+            if ! printf '%s' "$KS_B64_CLEAN" | grep -Eq '^[A-Za-z0-9+/]+={0,2}$' \
+               || ! printf '%s' "$KS_B64_CLEAN" | base64 -d > "$KS_FILE" 2>/dev/null \
+               || [ ! -s "$KS_FILE" ]; then
+              {
+                echo "## ❌ Secret ANDROID_KEYSTORE_BASE64 tidak valid"
+                echo "Isi secret bukan base64 yang benar sesudah spasi dan baris baru dibersihkan."
+                echo "Periksa lagi tempelannya: harus seluruh isi file keystore-base64.txt dari backup, utuh tanpa tambahan karakter lain."
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "Secret ANDROID_KEYSTORE_BASE64 tidak valid (bukan base64 yang benar). Periksa tempelan isi keystore-base64.txt." >&2
+              exit 1
+            fi
+            unset KS_B64_CLEAN
             chmod 600 "$KS_FILE"
             "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
               --ks "$KS_FILE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
