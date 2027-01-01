@@ -230,17 +230,22 @@ jobs:
           name: marcellaveil-apk
           path: marcellaveil.apk
           if-no-files-found: error
+      - name: Baca versi aplikasi
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versi aplikasi: $VERSION"
       - name: Publish APK resmi ke GitHub Release
         if: steps.signing.outputs.has_signing == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: MarcellaVeil 1.0.0 (resmi)
+          tag_name: v${{ steps.version.outputs.version }}
+          name: MarcellaVeil ${{ steps.version.outputs.version }} (resmi)
           body: |
-            MarcellaVeil 1.0.0 — rilis resmi pertama, ditandatangani keystore pemilik.
+            MarcellaVeil ${{ steps.version.outputs.version }} — ditandatangani keystore pemilik.
             Edisi community, tanpa telemetri/server pembuat asli.
             Build dari commit ${{ github.sha }}.
-            Catatan: pindah dari versi debug lama perlu satu kali hapus-install;
-            update sesudah 1.0.0 bisa langsung ditimpa, data akun tetap aman.
+            Update dari versi resmi sebelumnya bisa langsung ditimpa, data akun tetap aman.
           files: marcellaveil.apk
           fail_on_unmatched_files: true
