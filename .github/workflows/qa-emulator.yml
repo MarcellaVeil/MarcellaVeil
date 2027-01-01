@@ -104,7 +104,7 @@ jobs:
           launch(); time.sleep(6); shot("56-kunci")
           tap(540,1027,"kolom-pin-kunci"); sh("adb","shell","input","text","1234"); time.sleep(1); shot("57-kunci-isi")
           tap_text("Buka", exact=True); time.sleep(2); shot("58-kunci-hasil")
-                    note("SELESAI")
+          note("SELESAI")
           PYEOF
           python3 -c "import ast; ast.parse(open('qa.py').read())"
       - name: Run emulator QA
