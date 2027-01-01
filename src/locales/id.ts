@@ -748,7 +748,7 @@ export const indonesian: Record<string, string> = {
   "新增账号": "Tambah akun",
   "暂无外部成员，点击「管理」添加 OpenAI API": "Belum ada agen. Ketuk Kelola untuk menambah API OpenAI.",
   "管理": "Kelola",
-  "联系人": "Kontak",
+  "联系人": "Akun",
   "搜索账号或群聊": "Cari akun atau grup",
   "{0} 提醒": "{0} notifikasi",
   "代理池管理": "Pool proxy",
