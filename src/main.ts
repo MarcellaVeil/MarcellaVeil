@@ -7815,9 +7815,10 @@ function buildDefaultChatPlatformFilterPills(state: ManagerSnapshot): ChatFilter
     if (arr) arr.push(acc);
     else byProvider.set(acc.providerId, [acc]);
   }
+  const TAB_ORDER = ["muse", "dot"];
   const orderedProviders = [
-    ...state.providers.filter((p) => p.enabled && p.isPlugin && p.pinToSidebar),
-    ...state.providers.filter((p) => !(p.enabled && p.isPlugin && p.pinToSidebar)),
+    ...TAB_ORDER.map((id) => state.providers.find((p) => p.id === id)).filter((p): p is ProviderInfo => Boolean(p)),
+    ...state.providers.filter((p) => p.isCustom),
   ];
   for (const prov of orderedProviders) {
     if (!prov.enabled || isUnsupportedProvider(prov)) continue;
@@ -7833,6 +7834,12 @@ function buildDefaultChatPlatformFilterPills(state: ManagerSnapshot): ChatFilter
         return p.state === "offline" || p.state === "limited";
       }),
     });
+  }
+  for (const presetName of ["Claude", "Gemini", "Grok", "Flow", "Qwen"]) {
+    const exists = state.providers.some((p) => p.isCustom && localizeProviderShortName(p) === presetName);
+    if (!exists) {
+      pills.push({ id: `preset:${presetName}`, label: presetName, count: 0, hasUnread: false, hasAlert: false });
+    }
   }
   const exts = state.externalAgents ?? [];
   if (exts.length > 0) {
@@ -24313,6 +24320,10 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   document.querySelectorAll<HTMLElement>("[data-chat-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.chatFilter;
+      if (next?.startsWith("preset:")) {
+        void openCustomProviderModal(next.slice("preset:".length));
+        return;
+      }
       if (!next || isUnsupportedProviderId(next, snapshot)) return;
       const isDesktop = Boolean(snapshot && !isMobilePlatform(snapshot.platform));
       const leftWasCollapsed = isDesktop && !isDesktopSplitLeftVisible();
@@ -36157,14 +36168,15 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     });
   };
 
-  const openCustomProviderModal = async () => {
+  const openCustomProviderModal = async (presetName?: string) => {
     if (modal.kind !== "none") return;
+    const preset = CUSTOM_SITE_PRESETS.find((p) => p.name === presetName);
     await setModal({
       kind: "custom-provider",
-      nameDraft: "",
-      shortNameDraft: "",
-      entryUrlDraft: "",
-      allowedHostsDraft: "",
+      nameDraft: preset?.name ?? "",
+      shortNameDraft: preset?.shortName ?? "",
+      entryUrlDraft: preset?.entryUrl ?? "",
+      allowedHostsDraft: preset?.allowedHosts ?? "",
     });
   };
 

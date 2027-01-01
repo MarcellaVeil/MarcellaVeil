@@ -489,7 +489,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         id: ProviderId::xiaodou(),
         name: "Doubao".to_string(),
         short_name: "Doubao".to_string(),
-        enabled: true,
+        enabled: false,
         status_text: "已启用".to_string(),
         entry_url: "https://www.doubao.com/".to_string(),
         homepage_url: "https://www.doubao.com/".to_string(),
