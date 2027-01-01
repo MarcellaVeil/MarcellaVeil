@@ -17,9 +17,8 @@ export function isChineseLocale(raw?: string | null): boolean {
 }
 
 export function resolveAppLanguage(raw?: string | null): AppLanguage {
-  const value = (raw ?? "").trim();
-  if (isChineseLocale(value)) return "zh-CN";
-  if (/^en(?:[-_]|$)/i.test(value)) return "en";
+  // Keputusan produk MarcellaVeil: tampilan hanya Bahasa Indonesia.
+  void raw;
   return "id";
 }
 
@@ -71,14 +70,24 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const dict = language === "zh-CN" ? null : translationsByLanguage[language];
-  const message = dict && Object.hasOwn(dict, source) ? dict[source] : source;
+  const message = Object.hasOwn(indonesian, source)
+    ? indonesian[source]
+    : Object.hasOwn(translations, source)
+      ? translations[source]
+      : /[\u4e00-\u9fff]/.test(source)
+        ? "Teks belum diterjemahkan"
+        : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const dict = language === "zh-CN" ? null : translationsByLanguage[language];
-  const message = dict && Object.hasOwn(dict, source) ? escapeHtml(dict[source]) : source;
+  const message = Object.hasOwn(indonesian, source)
+    ? escapeHtml(indonesian[source])
+    : Object.hasOwn(translations, source)
+      ? escapeHtml(translations[source])
+      : /[\u4e00-\u9fff]/.test(source)
+        ? "Teks belum diterjemahkan"
+        : source;
   return interpolate(message, values);
 }
 
@@ -556,13 +565,14 @@ export function tBackend(source: string): string {
   if (Object.hasOwn(BACKEND_EXACT_EN, trimmed)) {
     return BACKEND_EXACT_EN[trimmed];
   }
+  // pola backend di bawah menghasilkan Inggris internal; tidak menampilkan Mandarin
   for (const [re, formatter] of BACKEND_PATTERN_RULES) {
     const match = trimmed.match(re);
     if (match) {
       return formatter(...match);
     }
   }
-  return source;
+  return "Terjadi kesalahan. Coba lagi.";
 }
 
 export function tError(err: unknown): string {
