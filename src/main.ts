@@ -2729,12 +2729,13 @@ const ICON_BRAIN = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
 const ICON_NOTEBOOK_SM = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="15" y2="7"/></svg>`;
 
 const CUSTOM_SITE_PRESETS: Array<{ name: string; shortName: string; entryUrl: string; allowedHosts: string }> = [
-  { name: "ChatGPT", shortName: "GPT", entryUrl: "https://chatgpt.com/", allowedHosts: "auth.openai.com, openai.com" },
+  { name: "ChatGPT", shortName: "ChatGPT", entryUrl: "https://chatgpt.com/", allowedHosts: "auth.openai.com, openai.com" },
   { name: "Claude", shortName: "Claude", entryUrl: "https://claude.ai/", allowedHosts: "accounts.google.com" },
   { name: "Gemini", shortName: "Gemini", entryUrl: "https://gemini.google.com/", allowedHosts: "accounts.google.com" },
-  { name: "DeepSeek", shortName: "DS", entryUrl: "https://chat.deepseek.com/", allowedHosts: "" },
-  { name: "Kimi", shortName: "Kimi", entryUrl: "https://kimi.moonshot.cn/", allowedHosts: "kimi.com" },
   { name: "Grok", shortName: "Grok", entryUrl: "https://grok.com/", allowedHosts: "x.ai, accounts.x.ai" },
+  { name: "DeepSeek", shortName: "DeepSeek", entryUrl: "https://chat.deepseek.com/", allowedHosts: "" },
+  { name: "Qwen", shortName: "Qwen", entryUrl: "https://chat.qwen.ai/", allowedHosts: "" },
+  { name: "Kimi", shortName: "Kimi", entryUrl: "https://kimi.moonshot.cn/", allowedHosts: "kimi.com" },
 ];
 
 function customProviderBadgeColor(providerId: string): string {
@@ -10025,8 +10026,8 @@ function getBrainProviderShortLabel(providerId: ProviderId, state?: ManagerSnaps
   if (providerId === "muse") return "Muse";
   if (providerId === "hark") return "Hark";
   if (providerId === "cue") return "Cue";
-  if (providerId === "xiaodou") return t("小豆");
-  if (providerId === "dot") return "Dot";
+  if (providerId === "xiaodou") return "Doubao";
+  if (providerId === "dot") return "ChatGPT";
   if (providerId === "gemini") return "Gemini";
   const prov = state?.providers.find((p) => p.id === providerId);
   return prov ? localizeProviderShortName(prov) : providerId;
@@ -13032,9 +13033,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                           : acc.providerId === "cue"
                             ? "Cue"
                             : acc.providerId === "xiaodou"
-                              ? t("小豆")
+                              ? "Doubao"
                               : acc.providerId === "dot"
-                                ? "Dot"
+                                ? "ChatGPT"
                                 : acc.providerId === "gemini"
                                   ? "Gemini"
                                   : acc.providerId;
@@ -13657,8 +13658,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             muse: "Muse",
             hark: "Hark",
             cue: "Cue",
-            xiaodou: t("小豆"),
-            dot: "Dot",
+            xiaodou: "Doubao",
+            dot: "ChatGPT",
             gemini: "Gemini",
           };
           const items: Array<{ id: string; tag: string; label: string }> = [];
@@ -20799,8 +20800,8 @@ function memberProviderTag(providerId: string): string {
   if (providerId === "muse") return "Muse";
   if (providerId === "hark") return "Hark";
   if (providerId === "cue") return "Cue";
-  if (providerId === "xiaodou") return t("小豆");
-  if (providerId === "dot") return "Dot";
+  if (providerId === "xiaodou") return "Doubao";
+  if (providerId === "dot") return "ChatGPT";
   if (providerId === "gemini") return "Gemini";
   if (providerId === "api") return "API";
   if (providerId === "cli") return "CLI";

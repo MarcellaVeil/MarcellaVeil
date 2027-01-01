@@ -487,8 +487,8 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
     ProviderSpec {
       info: ProviderInfo {
         id: ProviderId::xiaodou(),
-        name: "小豆 · 豆包".to_string(),
-        short_name: "小豆".to_string(),
+        name: "Doubao".to_string(),
+        short_name: "Doubao".to_string(),
         enabled: true,
         status_text: "已启用".to_string(),
         entry_url: "https://www.doubao.com/".to_string(),
@@ -537,8 +537,8 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
     ProviderSpec {
       info: ProviderInfo {
         id: ProviderId::dot(),
-        name: "ChatGPT · Dot".to_string(),
-        short_name: "Dot".to_string(),
+        name: "ChatGPT".to_string(),
+        short_name: "ChatGPT".to_string(),
         enabled: true,
         status_text: "已启用".to_string(),
         entry_url: "https://chatgpt.com/dots".to_string(),
