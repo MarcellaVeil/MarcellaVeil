@@ -1,13 +1,15 @@
 import { english } from "./locales/en";
+import { indonesian } from "./locales/id";
 import { getAgentPluginsBridge } from "./extensions/plugin_bridge";
 
-export type AppLanguage = "zh-CN" | "en";
+export type AppLanguage = "zh-CN" | "en" | "id";
 
-const LANGUAGE_STORAGE_KEY = "maam_language";
+const LANGUAGE_STORAGE_KEY = "marcellaveil_language";
 const _bridge = getAgentPluginsBridge();
 if (_bridge?.englishEntries) {
   Object.assign(english, _bridge.englishEntries);
 }
+const translationsByLanguage: Readonly<Record<"en" | "id", Readonly<Record<string, string>>>> = { en: english, id: indonesian };
 const translations: Readonly<Record<string, string>> = english;
 
 export function isChineseLocale(raw?: string | null): boolean {
@@ -15,7 +17,10 @@ export function isChineseLocale(raw?: string | null): boolean {
 }
 
 export function resolveAppLanguage(raw?: string | null): AppLanguage {
-  return isChineseLocale(raw) ? "zh-CN" : "en";
+  const value = (raw ?? "").trim();
+  if (isChineseLocale(value)) return "zh-CN";
+  if (/^en(?:[-_]|$)/i.test(value)) return "en";
+  return "id";
 }
 
 function loadLanguage(): AppLanguage {
@@ -66,12 +71,14 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+  const dict = language === "zh-CN" ? null : translationsByLanguage[language];
+  const message = dict && Object.hasOwn(dict, source) ? dict[source] : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+  const dict = language === "zh-CN" ? null : translationsByLanguage[language];
+  const message = dict && Object.hasOwn(dict, source) ? escapeHtml(dict[source]) : source;
   return interpolate(message, values);
 }
 
@@ -535,11 +542,15 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
 ];
 
 export function tBackend(source: string): string {
-  if (language !== "en" || !source || !CJK_RE.test(source)) {
+  if (language === "zh-CN" || !source || !CJK_RE.test(source)) {
     return source;
   }
   const trimmed = source.trim();
-  if (Object.hasOwn(translations, trimmed)) {
+  const dict = translationsByLanguage[language];
+  if (Object.hasOwn(dict, trimmed)) {
+    return dict[trimmed];
+  }
+  if (language === "id" && Object.hasOwn(translations, trimmed)) {
     return translations[trimmed];
   }
   if (Object.hasOwn(BACKEND_EXACT_EN, trimmed)) {

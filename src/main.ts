@@ -7270,7 +7270,7 @@ function bindInlineProxySponsorRoots(): void {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("叠号")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
+  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="MarcellaVeil" role="img"><rect x="4" y="4" width="504" height="504" rx="112" fill="#0B1220"/><rect x="172" y="128" width="276" height="192" rx="34" fill="#10B981"/><rect x="150" y="158" width="276" height="192" rx="34" fill="#2563EB"/><rect x="128" y="188" width="276" height="192" rx="34" fill="#F8FAFC"/><text x="266" y="330" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="700" fill="#0B1220" text-anchor="middle">M</text><rect x="206" y="350" width="120" height="13" rx="6.5" fill="#10B981"/></svg>`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
@@ -13599,6 +13599,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         <select id="modal-language-select" class="modal-input setting-select">
           <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
           <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
+          <option value="id" lang="id" ${getLanguage() === "id" ? "selected" : ""}>Bahasa Indonesia</option>
         </select>
       </label>
       <div class="appearance-section">
@@ -27855,7 +27856,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    if (value !== "zh-CN" && value !== "en") return;
+    if (value !== "zh-CN" && value !== "en" && value !== "id") return;
     setLanguage(value);
     void syncNativeLanguage();
     rerenderPreservingScroll();

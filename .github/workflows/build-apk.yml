@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   android:
-    name: Android (Community, Debug)
+    name: Android (Community, Release-signed-debug)
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
@@ -110,25 +110,53 @@ jobs:
           txt = re.sub(r'\s*<uses-permission[^>]*REQUEST_INSTALL_PACKAGES[^>]*/>', '', txt)
           p.write_text(txt, encoding="utf-8")
           PY
-      - name: Build debug APK (community, tanpa secret)
+      - name: Enable R8 minify + shrink resources (release)
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("src-tauri/gen/android/app/build.gradle.kts")
+          txt = p.read_text(encoding="utf-8")
+          # aktifkan minify/shrink pada buildType release bila ada
+          txt = re.sub(r"isMinifyEnabled\s*=\s*false", "isMinifyEnabled = true", txt)
+          txt = re.sub(r"isShrinkResources\s*=\s*false", "isShrinkResources = true", txt)
+          if "isMinifyEnabled" not in txt:
+              txt = txt.replace(
+                  "        getByName(\"release\") {",
+                  "        getByName(\"release\") {\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(getDefaultProguardFile(\"proguard-android-optimize.txt\"), \"proguard-rules.pro\")",
+                  1,
+              )
+          p.write_text(txt, encoding="utf-8")
+          print("minify" , "isMinifyEnabled = true" in txt, "shrink", "isShrinkResources = true" in txt)
+          PY
+      - name: Build release APK (optimized, signed with debug key) (community, tanpa secret)
         env:
           DIEHAO_EDITION: community
         run: |
           ok=0
           for attempt in 1 2 3; do
-            if npm run tauri -- android build --debug --apk --target aarch64 --ci; then
+            if npm run tauri -- android build --apk --target aarch64 --ci; then
               ok=1
               break
             fi
-            echo "Android debug APK build failed on attempt $attempt, retrying..." >&2
+            echo "Android release APK build failed on attempt $attempt, retrying..." >&2
             sleep 20
           done
           if [ "$ok" -ne 1 ]; then
             exit 1
           fi
-          debug_apk=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*.apk' | head -n 1)
-          : "${debug_apk:?Missing debug APK}"
-          cp "$debug_apk" marcellaveil.apk
+          unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*-unsigned.apk' | head -n 1)
+          if [ -z "$unsigned" ]; then
+            unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*.apk' | head -n 1)
+          fi
+          : "${unsigned:?Missing release APK}"
+          # Tanda tangani dengan kunci debug sekali pakai (belum keystore release resmi)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/debug.keystore" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out marcellaveil.apk "$RUNNER_TEMP/aligned.apk"
           ls -lh marcellaveil.apk
       - name: Verify APK signature
         run: |
@@ -142,11 +170,11 @@ jobs:
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-debug-v1
-          name: MarcellaVeil APK (debug v1)
+          tag_name: apk-debug-v2
+          name: MarcellaVeil APK v2 (optimized, debug-signed)
           body: |
-            APK debug pertama MarcellaVeil (edisi community, tanpa telemetri/server pembuat asli).
+            APK MarcellaVeil v2 (edisi community, tanpa telemetri/server pembuat asli).
             Build otomatis dari commit ${{ github.sha }}.
-            Catatan: ini build debug untuk verifikasi/install awal, bukan rilis final bertanda tangan keystore sendiri.
+            Catatan: build release teroptimasi (strip+R8) tetapi masih ditandatangani kunci debug, bukan keystore release resmi. Bila update di atas v1 gagal karena beda tanda tangan, uninstall v1 dulu.
           files: marcellaveil.apk
           fail_on_unmatched_files: true
