@@ -101,7 +101,7 @@ jobs:
           xml = ['<?xml version="1.0" encoding="utf-8"?>',
            '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">',
            '    <item><shape android:shape="rectangle"><solid android:color="#07101F"/></shape></item>',
-           '    <item android:width="180dp" android:height="180dp" android:gravity="center">',
+           '    <item android:width="168dp" android:height="168dp" android:gravity="center">',
            '        <bitmap android:src="@drawable/mv_splash_logo" android:gravity="center"/>',
            '    </item>','</layer-list>','']
           (res/"drawable/mv_splash.xml").write_text("\n".join(xml), encoding="utf-8")
@@ -112,7 +112,9 @@ jobs:
               else:
                   txt = txt.replace("</style>", '    <item name="android:windowBackground">@drawable/mv_splash</item>\n    </style>', 1)
               if "windowSplashScreenBackground" not in txt:
-                  txt = txt.replace("</style>", '    <item name="android:windowSplashScreenBackground">#07101F</item>\n    </style>', 1)
+                  txt = txt.replace("</style>", '    <item name="android:windowSplashScreenBackground">#050B16</item>\n    </style>', 1)
+              if "windowSplashScreenAnimatedIcon" not in txt:
+                  txt = txt.replace("</style>", '    <item name="android:windowSplashScreenAnimatedIcon">@drawable/mv_splash_logo</item>\n    </style>', 1)
               themes.write_text(txt, encoding="utf-8")
           print("splash patched")
           PY

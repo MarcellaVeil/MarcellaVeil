@@ -10,18 +10,14 @@
         margin: 0;
         padding: 0;
         min-height: 100%;
-        background: #07101f;
+        background: #050b16;
         color: #e6ecf5;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
-      @media (prefers-color-scheme: dark) {
-        html, body {
-          background: #11151d;
-          color: #e6ecf5;
-        }
-      }
+      /* Booting selalu gelap: tidak ada kedip putih di tema apa pun */
       .maam-boot-shell {
         min-height: 100vh;
+        background: radial-gradient(520px 400px at 85% 65%, rgba(34,197,94,.16), transparent 62%), radial-gradient(560px 440px at 12% 28%, rgba(29,123,255,.22), transparent 64%), #050b16;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -31,19 +27,33 @@
         box-sizing: border-box;
         text-align: center;
       }
-      .maam-boot-logo {
-        width: 132px; height: 132px; border-radius: 26px;
-        box-shadow: 0 14px 36px rgba(15,23,42,.22);
-        animation: mvSplashIn .5s cubic-bezier(.22,1,.36,1) both;
+      .maam-boot-logo-wrap {
+        position: relative; width: 148px; height: 148px; border-radius: 34px; overflow: hidden;
+        box-shadow: 0 0 70px rgba(29,123,255,.45), 0 0 120px rgba(34,197,94,.25);
+        animation: mvBootLogo 1.6s cubic-bezier(.22,1,.36,1) both;
       }
-      .maam-boot-name { font-size: 22px; font-weight: 750; letter-spacing: .2px;
-        animation: mvSplashIn .5s .06s cubic-bezier(.22,1,.36,1) both; }
+      .maam-boot-logo { width: 100%; height: 100%; display: block; object-fit: cover; }
+      .maam-boot-shine {
+        position: absolute; top: 0; bottom: 0; width: 55%; left: -70%;
+        background: linear-gradient(100deg, transparent, rgba(160,240,255,.35), transparent);
+        transform: skewX(-18deg);
+        animation: mvBootShine 1.1s .55s ease-in-out both;
+      }
+      @keyframes mvBootLogo {
+        from { opacity: 0; transform: scale(.78) translateY(14px); }
+        55% { opacity: 1; }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes mvBootShine { from { left: -70%; } to { left: 130%; } }
+      .maam-boot-name { font-size: 27px; font-weight: 800; letter-spacing: -.01em; color:#fff;
+        animation: mvSplashIn .7s .45s cubic-bezier(.22,1,.36,1) both; }
+      .maam-boot-name span { background: linear-gradient(92deg,#1d7bff,#17b8d8 55%,#22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; }
       @keyframes mvSplashIn {
         from { opacity: 0; transform: scale(.86) translateY(10px); }
         to { opacity: 1; transform: scale(1) translateY(0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .maam-boot-logo, .maam-boot-name { animation: none; }
+        .maam-boot-logo-wrap, .maam-boot-name, .maam-boot-shine { animation: none; }
         .maam-boot-spinner { animation-duration: 1.6s; }
       }
       .maam-boot-spinner {
@@ -84,8 +94,8 @@
   <body>
     <div id="app">
       <div id="maam-boot-shell" class="maam-boot-shell">
-        <img class="maam-boot-logo" src="/marcellaveil-logo.png" alt="MarcellaVeil" />
-        <div class="maam-boot-name">MarcellaVeil</div>
+        <div class="maam-boot-logo-wrap"><img class="maam-boot-logo" src="/marcellaveil-logo.png" alt="MarcellaVeil" /><div class="maam-boot-shine" aria-hidden="true"></div></div>
+        <div class="maam-boot-name">Marcella<span>Veil</span></div>
         <div class="maam-boot-spinner" aria-hidden="true"></div>
         <div style="font-size:13px;opacity:0.75;">Memuat…</div>
       </div>

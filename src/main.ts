@@ -13791,6 +13791,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           </div>
         </div>
       </div>
+      <details class="mv-settings-advanced">
+        <summary class="mv-advanced-summary">Pengaturan Lanjutan — Terjemahan</summary>
       <div class="appearance-section">
         <div class="appearance-row-head">
           <div>
@@ -13878,6 +13880,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           `;
         })()}
       </div>
+      </details>
       ${!isMobile ? `
       <label class="setting-row" for="modal-tray-checkbox">
         <span class="setting-label">${tHtml("关闭主窗口时最小化到系统托盘")}</span>
@@ -14310,6 +14313,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         </div>` : ""}
         <div id="mv-home-photo-status" class="modal-hint"></div>
       </div>
+      <details class="mv-settings-advanced">
+        <summary class="mv-advanced-summary">Pengaturan Lanjutan — Warna &amp; Ukuran</summary>
       <div class="appearance-section">
         <div>
           <div class="appearance-title">${tHtml("强调色")}</div>
@@ -14366,6 +14371,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         ${blurDisabled ? `<div class="modal-hint" style="margin-top:-2px">${tHtml("Windows 与性能模式已自动关闭毛玻璃模糊以保证流畅")}</div>` : ""}`;
         })()}
       </div>
+      </details>
       ${!isMobile && findRawSplitExtensionTab() ? `
       <div class="appearance-section">
         <label class="setting-row" style="padding:0;" for="appearance-social-enabled">
@@ -18809,7 +18815,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
           <div class="mv-empty-title">Belum ada akun</div>
           <div class="mv-empty-sub">Ketuk tombol di bawah buat tambah akun pertamamu</div>
           <div class="im-empty-actions mv-empty-actions">
-            <button class="btn primary mv-empty-add" data-quick-preset="Muse" type="button">+&nbsp; Tambah Akun Muse</button>
+            <button class="btn primary mv-empty-add" id="mv-empty-add-all" type="button">+&nbsp; Tambah Akun</button>
           </div>
           <div class="mv-empty-platforms">Muse • ChatGPT • Claude • Gemini • Grok • Flow • Qwen</div>
         </div>
@@ -18824,8 +18830,8 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
         <div class="mv-home-sub">Semua akun AI dalam satu tempat</div>
       </div>
       <div class="mv-home-actions">
-        <button id="mv-home-bell-btn" class="mv-home-icon-btn" type="button" title="Pengingat" aria-label="Pengingat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="mv-home-bell-dot" aria-hidden="true"></span></button>
-        <button id="settings-btn" class="mv-home-icon-btn" type="button" title="Pengaturan" aria-label="Pengaturan">${ICON_SETTINGS}</button>
+        <button id="mv-home-bell-btn" class="mv-home-icon-btn mv-home-icon-labeled" type="button" title="Pengingat" aria-label="Pengingat"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${Object.values(unreadCountsMap).some((n) => n > 0) ? `<span class="mv-home-bell-dot" aria-hidden="true"></span>` : ""}<span class="mv-home-icon-label">Pengingat</span></button>
+        <button id="settings-btn" class="mv-home-icon-btn mv-home-icon-labeled" type="button" title="Pengaturan" aria-label="Pengaturan">${ICON_SETTINGS}<span class="mv-home-icon-label">Pengaturan</span></button>
       </div>
     </div>
     ${renderGlobalNoticeStrip("mobile")}
@@ -19039,7 +19045,7 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
             <span class="qq-section-count">${countText}</span>
             ${allProviderAccs.length > 0 ? `<button class="wx-group-manage-btn" data-open-account-groups="${escapeHtml(p.id)}" title="${tHtml("账号分组管理")}" aria-label="${tHtml("账号分组管理")}" type="button">${ICON_ACCOUNT_GROUP}</button>` : ""}
             ${canReorderMobProv ? `
-              <div class="reorder-stack section-reorder-stack">
+              <span class="mv-reorder-label">Urutan</span><div class="reorder-stack section-reorder-stack">
                 <button class="reorder-btn" data-move-provider-id="${escapeHtml(p.id)}" data-move-dir="up" title="${tHtml("上移")}" aria-label="${tHtml("上移")}" type="button" ${pIdx === 0 ? "disabled" : ""}>▲</button>
                 <button class="reorder-btn" data-move-provider-id="${escapeHtml(p.id)}" data-move-dir="down" title="${tHtml("下移")}" aria-label="${tHtml("下移")}" type="button" ${pIdx === enabledProviders.length - 1 ? "disabled" : ""}>▼</button>
               </div>
@@ -19199,6 +19205,23 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             </span>
             <span class="me-cell-arrow">›</span>
           </button>
+        </div>
+
+        <div class="me-section">
+          <button id="me-add-account-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_PLUS}</span>
+            <span class="me-cell-main"><span class="me-cell-label">Tambah Akun AI</span><span class="me-cell-sub">Muse, ChatGPT, Claude, Gemini, Grok, Flow, Qwen</span></span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <button id="me-appearance-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_SETTINGS}</span>
+            <span class="me-cell-main"><span class="me-cell-label">Tampilan &amp; Latar Foto</span><span class="me-cell-sub">Tema terang/gelap dan foto latar layar utama</span></span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <div class="me-cell me-cell-static">
+            <span class="me-cell-icon">ℹ️</span>
+            <span class="me-cell-main"><span class="me-cell-label">MarcellaVeil 1.0.4</span><span class="me-cell-sub">Semua akun tersimpan di perangkat ini, tidak dikirim ke server pembuat.</span></span>
+          </div>
         </div>
 
         <details class="me-advanced">
@@ -24242,6 +24265,12 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     });
   });
 
+  document.querySelector("#mv-empty-add-all")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    mobileQuickMenuOpen = true;
+    rerenderPreservingScroll();
+  });
+
   document.querySelector("#mobile-quick-menu-btn")?.addEventListener("click", (ev) => {
     ev.stopPropagation();
     if (mobileQuickMenuOpen) {
@@ -28157,6 +28186,13 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector("#settings-btn")?.addEventListener("click", () => {
     void openSettingsModal();
+  });
+  document.querySelector("#me-add-account-btn")?.addEventListener("click", () => {
+    mobileQuickMenuOpen = true;
+    rerenderPreservingScroll();
+  });
+  document.querySelector("#me-appearance-btn")?.addEventListener("click", () => {
+    void openSettingsModal("appearance");
   });
   document.querySelector("#mv-home-bell-btn")?.addEventListener("click", () => {
     void openSettingsModal("notifications");
