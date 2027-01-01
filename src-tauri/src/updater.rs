@@ -14,8 +14,10 @@ const GITHUB_LATEST_API_URL: &str =
   "https://api.github.com/repos/ldjx7/multi-agent-account-manager/releases/latest";
 const GITHUB_RELEASES_LIST_API_URL: &str =
   "https://api.github.com/repos/ldjx7/multi-agent-account-manager/releases?per_page=20";
-const RELEASES_PAGE_URL: &str =
-  "https://github.com/ldjx7/multi-agent-account-manager/releases";
+const RELEASES_PAGE_URL: &str = "https://github.com/MarcellaVeil/MarcellaVeil/releases";
+// MarcellaVeil fork: in-app updater dimatikan. Update dilakukan manual dari
+// repo MarcellaVeil sendiri, bukan dari GitHub pembuat asli.
+const UPDATER_DISABLED: bool = true;
 const RAW_SERVER_URL: &str = match option_env!("DIEHAO_SERVER_URL") {
   Some(v) => v,
   None => "",
@@ -624,6 +626,34 @@ fn manifest_to_update_result(
 }
 
 pub async fn check_for_updates(app: &AppHandle) -> Result<UpdateCheckResult, String> {
+  if UPDATER_DISABLED {
+    let current_version = app.package_info().version.to_string();
+    return Ok(UpdateCheckResult {
+      edition: current_edition().to_string(),
+      current_version: current_version.clone(),
+      latest_version: current_version,
+      has_update: false,
+      release_notes: "Pembaruan otomatis dimatikan di MarcellaVeil. Unduh versi terbaru manual dari repo MarcellaVeil.".to_string(),
+      pub_date: None,
+      download_url: None,
+      sha256: None,
+      filename: None,
+      size: None,
+      release_page_url: RELEASES_PAGE_URL.to_string(),
+      min_supported_version: None,
+      min_version_enforce_at_ms: None,
+      min_version_notice: None,
+      force_update_required: false,
+      grace_update_required: false,
+      hot_update_available: false,
+      hot_update_version: None,
+      hot_update_notes: None,
+      hot_update_changed_files: 0,
+      hot_update_total_files: 0,
+      hot_update_changed_bytes: 0,
+      active_hot_version: None,
+    });
+  }
   let edition = current_edition();
   let want_community = edition == "community";
   let current_version = app.package_info().version.to_string();
@@ -1388,6 +1418,9 @@ pub async fn download_and_install_update(
   app: &AppHandle,
   req: InstallUpdateRequest,
 ) -> Result<InstallUpdateOutcome, String> {
+  if UPDATER_DISABLED {
+    return Err("Pembaruan otomatis dimatikan di MarcellaVeil. Pasang APK terbaru manual dari repo MarcellaVeil.".to_string());
+  }
   let validated_url = validate_download_url(&req.download_url)?;
   if !is_asset_allowed_for_edition(current_edition(), validated_url.as_str(), req.filename.as_deref()) {
     return Err(if is_community_edition() {

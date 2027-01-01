@@ -3,7 +3,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -29,26 +28,26 @@
 
     <application android:networkSecurityConfig="@xml/maam_network_security_config">
         <provider
-            android:name="com.ldjx.accountmanager.AccountDownloadFileProvider"
+            android:name="com.marcellaveil.app.AccountDownloadFileProvider"
             android:authorities="${applicationId}.downloadprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/maam_download_paths" />
         </provider>
         <activity
-            android:name="com.ldjx.accountmanager.AccountWebActivity"
+            android:name="com.marcellaveil.app.AccountWebActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
         <activity
-            android:name="com.ldjx.accountmanager.QrScannerActivity"
+            android:name="com.marcellaveil.app.QrScannerActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity
-            android:name="com.ldjx.accountmanager.OAuthCallbackActivity"
+            android:name="com.marcellaveil.app.OAuthCallbackActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:noHistory="true"

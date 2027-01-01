@@ -1,4 +1,4 @@
-package com.ldjx.accountmanager
+package com.marcellaveil.app
 
 import android.app.Activity
 import android.content.ClipData

@@ -1,3 +1,18 @@
+# MarcellaVeil
+
+Aplikasi pengelola multi-akun AI milik **MarcellaVeil** (Joni).
+
+> **Atribusi:** MarcellaVeil adalah turunan (fork) dari
+> [ldjx7/multi-agent-account-manager](https://github.com/ldjx7/multi-agent-account-manager)
+> (叠号 / Diehao), digunakan dan dimodifikasi di bawah lisensi
+> [Apache License 2.0](LICENSE). File `LICENSE` asli dipertahankan apa adanya.
+> Perubahan pada fork ini antara lain: nama produk MarcellaVeil,
+> applicationId `com.marcellaveil.app`, updater bawaan pembuat asli dimatikan,
+> izin `REQUEST_INSTALL_PACKAGES` dihapus, dan telemetri default mati.
+> Proyek ini tidak berafiliasi dengan pembuat aslinya.
+
+---
+
 # 叠号（Multi-Agent Account Manager）
 
 **简体中文** | [English](README.en.md)

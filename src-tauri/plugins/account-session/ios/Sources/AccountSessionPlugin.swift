@@ -334,7 +334,7 @@ public class AccountSessionPlugin: Plugin {
   private var pathMonitor: NWPathMonitor?
   private var lastNetworkPathKey: String?
   private var pendingNetNotifyWorkItem: DispatchWorkItem?
-  private let pathMonitorQueue = DispatchQueue(label: "com.ldjx.accountmanager.netpath")
+  private let pathMonitorQueue = DispatchQueue(label: "com.marcellaveil.app.netpath")
   private var cookieOpQueue: [(@escaping () -> Void) -> Void] = []
   private var cookieOpRunning = false
   private var lastHostReloadAt: TimeInterval = 0
@@ -1418,7 +1418,7 @@ public class AccountSessionPlugin: Plugin {
   }
 
   @objc public func getDeviceIdentity(_ invoke: Invoke) {
-    let service = "com.ldjx.accountmanager.device"
+    let service = "com.marcellaveil.app.device"
     let account = "stable_device_id"
     let stableId = Self.loadOrCreateKeychainDeviceId(service: service, account: account)
     DispatchQueue.main.async {
