@@ -13,6 +13,46 @@ import {
   type ProxyTestStageState,
 } from "./proxy_geo";
 
+
+// Kunci aplikasi PIN (opsional, default mati; pengguna membuat PIN sendiri di Pengaturan > Keamanan)
+const MV_PIN_KEY = "marcellaveil_pin_hash";
+let mvPinUnlocked = false;
+async function mvPinHash(pin: string): Promise<string> {
+  const data = new TextEncoder().encode(`marcellaveil:${pin}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function mvPinEnabled(): boolean {
+  try { return Boolean(localStorage.getItem(MV_PIN_KEY)); } catch { return false; }
+}
+function mvShowPinLock(): void {
+  if (mvPinUnlocked || !mvPinEnabled() || document.getElementById("mv-pin-lock")) return;
+  const overlay = document.createElement("div");
+  overlay.id = "mv-pin-lock";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#0B1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;font-family:sans-serif";
+  overlay.innerHTML = `<div style="font-size:22px;font-weight:700">MarcellaVeil</div>
+    <div style="opacity:.8;font-size:14px">Masukkan PIN untuk membuka aplikasi</div>
+    <input id="mv-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" style="width:220px;padding:12px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff;text-align:center;font-size:18px" />
+    <button id="mv-pin-open" type="button" style="width:220px;padding:12px;border-radius:12px;border:none;background:#2563EB;color:#fff;font-size:16px;font-weight:600">Buka</button>
+    <div id="mv-pin-error" style="color:#f87171;font-size:13px;min-height:16px"></div>`;
+  document.body.appendChild(overlay);
+  const input = overlay.querySelector<HTMLInputElement>("#mv-pin-input");
+  const error = overlay.querySelector<HTMLElement>("#mv-pin-error");
+  const tryOpen = async () => {
+    const pin = input?.value ?? "";
+    if ((await mvPinHash(pin)) === localStorage.getItem(MV_PIN_KEY)) {
+      mvPinUnlocked = true;
+      overlay.remove();
+    } else if (error) {
+      error.textContent = "PIN salah. Coba lagi.";
+      if (input) input.value = "";
+    }
+  };
+  overlay.querySelector("#mv-pin-open")?.addEventListener("click", () => void tryOpen());
+  input?.addEventListener("keydown", (e) => { if (e.key === "Enter") void tryOpen(); });
+  setTimeout(() => input?.focus(), 50);
+}
+
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
   const raw = prov?.name ?? "";
   return raw ? t(raw) : "";
@@ -13603,6 +13643,23 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <div class="appearance-section">
         <div class="appearance-row-head">
           <div>
+            <div class="appearance-title">Keamanan</div>
+            <div class="appearance-sub">Kunci aplikasi (PIN) — opsional, default mati. Buat PIN-mu sendiri; layar kunci muncul saat aplikasi dibuka.</div>
+          </div>
+        </div>
+        <label class="setting-row" for="mv-pin-new">
+          <span class="setting-label">PIN baru (4-12 angka)</span>
+          <input id="mv-pin-new" class="modal-input" type="password" inputmode="numeric" maxlength="12" placeholder="${mvPinEnabled() ? "PIN aktif — isi untuk mengganti" : "Belum aktif"}" autocomplete="off" />
+        </label>
+        <div style="display:flex;gap:8px">
+          <button id="mv-pin-save" class="btn primary" type="button">Simpan PIN</button>
+          ${mvPinEnabled() ? `<button id="mv-pin-disable" class="btn" type="button">Matikan Kunci PIN</button>` : ""}
+        </div>
+        <div id="mv-pin-status" class="modal-hint"></div>
+      </div>
+      <div class="appearance-section">
+        <div class="appearance-row-head">
+          <div>
             <div class="appearance-title">${tHtml("消息列表排序")}</div>
             <div class="appearance-sub">${desktopChatSortMode === "recent" ? tHtml("有新消息自动跳到最上方；置顶会话始终优先") : isMobile ? tHtml("保持手动长按拖动排定的顺序，不随新消息跳动；置顶会话始终优先") : tHtml("保持手动拖拽排定的顺序，不随新消息跳动；置顶会话始终优先")}</div>
           </div>
@@ -22556,6 +22613,7 @@ function render(): void {
     pendingRenderAfterComposition = false;
   }
   document.documentElement.dataset.platform = snapshot.platform;
+  mvShowPinLock();
   const sameModal = modal.kind !== "none" && modal.kind === lastRenderedModalKind;
   saveScrollPosition(sameModal);
 
@@ -27854,6 +27912,20 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     });
   });
 
+  document.querySelector<HTMLButtonElement>("#mv-pin-save")?.addEventListener("click", async () => {
+    const input = document.querySelector<HTMLInputElement>("#mv-pin-new");
+    const status = document.querySelector<HTMLElement>("#mv-pin-status");
+    const pin = (input?.value ?? "").trim();
+    if (!/^\d{4,12}$/.test(pin)) { if (status) status.textContent = "PIN harus 4-12 angka."; return; }
+    try { localStorage.setItem(MV_PIN_KEY, await mvPinHash(pin)); } catch { /* abaikan */ }
+    if (status) status.textContent = "Kunci PIN aktif. Layar kunci muncul saat aplikasi dibuka lagi.";
+    if (input) input.value = "";
+    rerenderPreservingScroll();
+  });
+  document.querySelector<HTMLButtonElement>("#mv-pin-disable")?.addEventListener("click", () => {
+    try { localStorage.removeItem(MV_PIN_KEY); } catch { /* abaikan */ }
+    rerenderPreservingScroll();
+  });
   document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
     const value = (event.currentTarget as HTMLSelectElement).value;
     if (value !== "zh-CN" && value !== "en" && value !== "id") return;
